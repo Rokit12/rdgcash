@@ -1,0 +1,36 @@
+{% extends "backoffice/base.html" %}{% load humanize %}{% block title %}KYC · {{ p.user.display_name }}{% endblock %}
+{% block heading %}<a href="{% url 'bo_kyc' %}" class="small" style="font-weight:500">← KYC review</a><br>{{ p.legal_name|default:p.user.display_name }} <span class="tag k{{ p.status }}" style="vertical-align:middle">{{ p.get_status_display }}</span>{% endblock %}
+{% block content %}
+<div class="grid bo-g2">
+  <div class="card"><h2>Applicant</h2>
+    <dl class="kv">
+      <dt>Account</dt><dd><a href="{% url 'bo_user' p.user.pk %}">@{{ p.user.username }}</a></dd>
+      <dt>Email / phone</dt><dd>{{ p.user.email }}<br>{{ p.user.phone }}</dd>
+      <dt>Legal name</dt><dd>{{ p.legal_name }}</dd>
+      <dt>Date of birth</dt><dd>{{ p.date_of_birth|date:"M j, Y"|default:"—" }}{% if age %} ({{ age }}){% endif %}</dd>
+      <dt>Nationality</dt><dd>{{ p.nationality|default:"—" }}</dd>
+      <dt>Residence</dt><dd>{{ p.address_line }}, {{ p.city }} · {{ p.user.country }}</dd>
+      <dt>Occupation</dt><dd>{{ p.occupation|default:"—" }}</dd>
+      <dt>Source of funds</dt><dd>{{ p.source_of_funds|default:"—" }}</dd>
+      <dt>ID</dt><dd>{{ p.get_id_type_display|default:"—" }} {{ p.id_number }}</dd>
+      <dt>ID expiry</dt><dd>{{ p.id_expiry|date:"M j, Y"|default:"—" }}</dd>
+      {% if p.user.is_merchant %}<dt>Business</dt><dd>{{ p.user.business_name }}<br>Reg. {{ p.business_registration_number|default:"—" }}</dd>{% endif %}
+      <dt>Submitted</dt><dd>{{ p.submitted_at|date:"M j, Y H:i"|default:"—" }}</dd>
+      {% if p.reviewed_at %}<dt>Reviewed</dt><dd>{{ p.reviewed_at|date:"M j, Y H:i" }}{% if p.reviewed_by %} by {{ p.reviewed_by.username }}{% endif %}</dd>{% endif %}
+    </dl>
+    {% if p.rejection_reason %}<p class="errorlist nonfield" style="margin-top:14px">Reason sent: {{ p.rejection_reason }}</p>{% endif %}
+  </div>
+  <div class="card"><h2>Documents</h2>
+    <div class="docs">{% for f, label, file in docs %}<a class="doc" href="{% url 'kyc_file' p.pk f %}" target="_blank" rel="noopener">
+      {% if file.name|lower|slice:"-4:" == ".pdf" %}<div class="pdf">PDF</div>{% else %}<img src="{% url 'kyc_file' p.pk f %}" alt="{{ label }}">{% endif %}<span>{{ label }}</span></a>
+    {% empty %}<p class="muted">No documents uploaded.</p>{% endfor %}</div>
+    <div class="checklist small"><strong>Checklist</strong><ul><li>Name and date of birth match the ID</li><li>ID is genuine, readable and not expired</li><li>Selfie matches the ID photo</li><li>Not on sanctions or PEP lists</li></ul></div>
+    {% if p.status == 'PENDING' or p.status == 'REJECTED' or p.status == 'VERIFIED' %}
+    <form method="post" class="review-actions">{% csrf_token %}
+      {% if p.status != 'VERIFIED' %}<button class="btn" name="action" value="approve">✓ Approve</button>{% endif %}
+      <div class="reject"><input name="reason" placeholder="Reason for rejection (sent to the customer)" maxlength="200">
+        <button class="btn ghost" name="action" value="reject">Reject</button></div>
+    </form>{% endif %}
+  </div>
+</div>
+{% endblock %}

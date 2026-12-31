@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% load humanize %}{% block title %}Home{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div><h1>Hello, {{ request.user.first_name|default:request.user.display_name }} 👋</h1>
+  <div class="muted">{{ request.user.country }} · {{ request.user.region|title }}</div></div>
+</div>
+<div class="stack">
+  <div class="card balance-card">
+    <div class="label">Total balance (in {{ primary.currency_id }})</div>
+    <div class="amount">{{ primary.currency.symbol }}<span id="fx-total" data-home="{{ primary.currency_id }}" data-dec="{{ primary.currency.decimals }}">{{ total|intcomma }}</span></div>
+    <div class="actions">
+      <a class="action" href="{% url 'send' %}"><span class="circle">↗</span>Send</a>
+      <a class="action" href="{% url 'receive' %}"><span class="circle">↓</span>Receive</a>
+      <a class="action" href="{% url 'pay' %}"><span class="circle">▤</span>Pay</a>
+      <a class="action" href="{% url 'wallets' %}"><span class="circle">⋯</span>More</a>
+    </div>
+  </div>
+
+  <div class="wallet-chips">
+    {% for w in wallets %}<div class="chip {% if w.is_primary %}primary{% endif %}" data-cur="{{ w.currency_id }}" data-bal="{{ w.balance }}"><div class="cur">{{ w.currency_id }}{% if w.is_primary %} · HOME{% endif %}</div><div class="val">{{ w.currency.symbol }}{{ w.balance|intcomma }}</div></div>{% endfor %}
+    <a class="chip" href="{% url 'wallets' %}" style="display:grid;place-items:center;color:var(--muted)">+ Add currency</a>
+  </div>
+
+  <div class="card">
+    <div class="topbar" style="margin:0 0 12px"><h2 style="margin:0">Live exchange rates</h2><span class="small muted" data-fx-status>Loading live rates…</span></div>
+    <div class="ticker">{% for c in ticker %}<div class="tick"><div class="pair">1 {{ primary.currency_id }} → {{ c.code }}</div><div class="val" data-fx-pair="{{ primary.currency_id }}:{{ c.code }}">…</div><div class="chg" data-fx-change="{{ c.code }}"></div></div>{% endfor %}</div>
+    <p class="small muted" style="margin:10px 0 0">Mid-market rates, refreshed automatically. Your exact rate is shown and locked on the review screen.</p>
+  </div>
+
+  {% if incoming_requests %}
+  <div class="card">
+    <h2>Money requests for you</h2>
+    <ul class="list">{% for r in incoming_requests %}
+      <li class="row"><div class="avatar out">?</div><div class="main"><div class="title">{{ r.requester.display_name }}</div><div class="small muted">{{ r.note|default:"Payment request" }}</div></div>
+      <div class="amt">{{ r.currency.symbol }}{{ r.amount|intcomma }}</div><a class="btn sm" href="{% url 'requests' %}">Review</a></li>
+    {% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="topbar" style="margin:0"><h2>Recent transactions</h2><a href="{% url 'transactions' %}" class="small">See all →</a></div>
+    {% if recent %}<ul class="list">{% for t in recent %}{% include "_txn_row.html" %}{% endfor %}</ul>
+    {% else %}<p class="muted">No transactions yet. <a href="{% url 'receive' %}">Add money</a> to get started.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

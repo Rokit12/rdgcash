@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block body %}<div class="auth-wrap">{% include "accounts/_hero.html" %}<div class="auth-form">{% block form %}{% endblock %}
+<p class="muted small" style="margin-top:20px"><a href="{% url 'login' %}">← Back to sign in</a></p></div></div>{% endblock %}

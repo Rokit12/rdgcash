@@ -1,0 +1,56 @@
+{% extends "public.html" %}{% block title %}Your Global Financial Partner{% endblock %}
+{% block page %}
+<section class="hero2">
+  <div class="pub-wrap hero-grid">
+    <div>
+      <div class="tl">FAST · SECURE · GLOBAL</div>
+      <h1>Send, receive and pay across <span>America</span>, <span>Asia</span> and <span>Africa</span></h1>
+      <p class="lead">One account for families, traders and businesses. Send money home, pay suppliers in China, or settle bills in Nairobi, with the fee and exchange rate shown before you confirm.</p>
+      <div class="cta"><a class="btn" href="{% url 'signup' %}">Open a free account</a><a class="btn ghost-light" href="{% url 'login' %}">Sign in</a></div>
+      <div class="features"><span>Secure transactions</span><span>Fast payments</span><span>Mobile &amp; online</span><span>Financial inclusion</span></div>
+    </div>
+    <div class="mock">
+      <div class="mock-phone">
+        <div class="mock-top"><span class="mark">R</span><span>RDG<b>CASH</b></span></div>
+        <div class="mock-bal"><small>Total balance</small><strong>$2,540.00</strong>
+          <div class="mock-acts"><i>↗</i><i>↓</i><i>▤</i><i>⋯</i></div></div>
+        <div class="mock-row"><span>Received from John</span><b class="green">+$120.00</b></div>
+        <div class="mock-row"><span>Paid for electricity</span><b>−$45.00</b></div>
+        <div class="mock-row"><span>Sent to Sarah</span><b>−$200.00</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pub-wrap band">
+  <div class="regions3">
+    <div class="r"><h3>America</h3><p>International transfers and global connections. Send from the US, Canada, Mexico or Brazil.</p></div>
+    <div class="r"><h3>Asia</h3><p>Trade, supplier payments and business growth. Pay suppliers in China, India, Singapore and the UAE.</p></div>
+    <div class="r"><h3>Africa</h3><p>SMEs, traders and financial inclusion. Receive in Kenya, Nigeria, Ghana, South Africa, Senegal and more.</p></div>
+  </div>
+</section>
+
+<section class="pub-wrap band" id="how">
+  <h2 class="sec">How it works</h2>
+  <div class="steps">
+    <div><span>1</span><h3>Open your account</h3><p>Sign up with your email and phone number. Your home wallet opens in your local currency.</p></div>
+    <div><span>2</span><h3>Verify your identity</h3><p>Upload an ID and a selfie. Verification protects you and keeps RDGCASH compliant.</p></div>
+    <div><span>3</span><h3>Send, receive, pay</h3><p>Move money to anyone on RDGCASH, request payments and pay bills or suppliers.</p></div>
+  </div>
+</section>
+
+<section class="pub-wrap band" id="fees">
+  <h2 class="sec">Simple, upfront fees</h2>
+  <div class="fee-grid">
+    <div class="card"><div class="big">Free</div><p>Same region, same currency</p></div>
+    <div class="card"><div class="big">0.5%</div><p>Same region, different currency, and wallet conversions</p></div>
+    <div class="card"><div class="big">1.5%</div><p>Cross-border between America, Asia and Africa</p></div>
+  </div>
+  <p class="muted small" style="text-align:center;margin-top:14px">The fee is added on top, so the recipient gets the full converted amount. Limit USD 10,000 per transaction.</p>
+</section>
+
+<section class="cta-band"><div class="pub-wrap" style="text-align:center">
+  <h2>A borderless financial future for businesses and individuals</h2>
+  <a class="btn" href="{% url 'signup' %}">Get started</a>
+</div></section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load static %}
+{% block body %}
+{% with u=request.resolver_match.url_name %}
+<div class="shell bo">
+  <aside class="side">
+    <a class="brand" href="{% url 'bo_overview' %}"><span class="mark">R</span><span>RDG<b>CASH</b></span></a>
+    <div class="bo-label">ADMIN</div>
+    <nav class="nav">
+      <a href="{% url 'bo_overview' %}" class="{% if u == 'bo_overview' %}active{% endif %}"><span class="ico">▦</span>Overview</a>
+      <a href="{% url 'bo_kyc' %}" class="{% if u == 'bo_kyc' or u == 'bo_kyc_detail' %}active{% endif %}"><span class="ico">✓</span>KYC review{% if bo_pending_kyc %}<span class="badge warn">{{ bo_pending_kyc }}</span>{% endif %}</a>
+      <a href="{% url 'bo_users' %}" class="{% if u == 'bo_users' or u == 'bo_user' %}active{% endif %}"><span class="ico">◉</span>Customers</a>
+      <a href="{% url 'bo_transactions' %}" class="{% if u == 'bo_transactions' %}active{% endif %}"><span class="ico">⇄</span>Transactions</a>
+      <a href="{% url 'bo_fx' %}" class="{% if u == 'bo_fx' %}active{% endif %}"><span class="ico">₿</span>Live FX</a>
+      <a href="{% url 'bo_billers' %}" class="{% if u == 'bo_billers' %}active{% endif %}"><span class="ico">▤</span>Billers</a>
+      <a href="{% url 'bo_audit' %}" class="{% if u == 'bo_audit' %}active{% endif %}"><span class="ico">☰</span>Audit log</a>
+    </nav>
+    <div class="foot">
+      Signed in as <strong>{{ request.user.get_full_name|default:request.user.username }}</strong><br>
+      {% if request.user.is_superuser %}Administrator{% else %}{% for g in request.user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}Staff{% endfor %}{% endif %}<br>
+      <div class="legal-links"><a href="{% url 'admin:index' %}">Django admin</a> · <a href="{% url 'home' %}">Website</a></div>
+      <form method="post" action="{% url 'logout' %}" style="margin-top:8px">{% csrf_token %}<button class="btn sm ghost" style="color:#fff;border-color:rgba(255,255,255,.25)">Log out</button></form>
+    </div>
+  </aside>
+  <main class="bo-main">
+    <div class="bo-top"><h1>{% block heading %}{% endblock %}</h1><span class="small muted" data-fx-status></span></div>
+    {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endwith %}
+<script src="{% static 'js/live-fx.js' %}" data-url="{% url 'api_rates' %}"></script>
+{% block scripts %}{% endblock %}
+{% endblock %}

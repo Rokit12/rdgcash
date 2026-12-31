@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load humanize %}{% block title %}Wallets{% endblock %}
+{% block content %}
+<h1>Wallets</h1>
+<div class="wallet-chips" style="margin-bottom:20px">
+  {% for w in wallets %}<div class="chip {% if w.is_primary %}primary{% endif %}"><div class="cur">{{ w.currency.name }}{% if w.is_primary %} · HOME{% endif %}</div><div class="val">{{ w.currency.symbol }}{{ w.balance|intcomma }} {{ w.currency_id }}</div></div>{% endfor %}
+</div>
+<div class="card" style="margin-bottom:20px">
+  <div class="topbar" style="margin:0 0 12px"><h2 style="margin:0">Live rates for your wallets</h2><span class="small muted" data-fx-status></span></div>
+  <div class="ticker">{% for w in wallets %}{% if w.currency_id != 'USD' %}<div class="tick"><div class="pair">1 USD → {{ w.currency_id }}</div><div class="val" data-fx-pair="USD:{{ w.currency_id }}">…</div><div class="chg" data-fx-change="{{ w.currency_id }}"></div></div>{% endif %}{% endfor %}
+  <div class="tick"><div class="pair">1 USD → CNY</div><div class="val" data-fx-pair="USD:CNY">…</div><div class="chg" data-fx-change="CNY"></div></div></div>
+</div>
+<div class="grid g3">
+  <div class="card"><h2>Convert</h2><p class="small muted">Move money between your currencies (0.5% fee).</p>
+    <form method="post">{% csrf_token %}{% with form=conv_form %}{% include "_form.html" %}{% endwith %}<button class="btn block">Convert</button></form></div>
+  <div class="card"><h2>Withdraw</h2><p class="small muted">Cash out to a bank or mobile money.</p>
+    <form method="post">{% csrf_token %}{% with form=wd_form %}{% include "_form.html" %}{% endwith %}<button class="btn navy block">Withdraw</button></form></div>
+  <div class="card"><h2>Open a wallet</h2><p class="small muted">Hold USD, CNY, KES and more side by side.</p>
+    <form method="post">{% csrf_token %}{% with form=open_form %}{% include "_form.html" %}{% endwith %}<button class="btn ghost block">Open wallet</button></form></div>
+</div>
+{% endblock %}

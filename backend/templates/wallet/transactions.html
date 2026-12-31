@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}History{% endblock %}
+{% block content %}
+<h1>Transaction history</h1>
+<div class="pills">
+  <a class="pill {% if not kind %}active{% endif %}" href="?">All</a>
+  {% for k, v in kinds %}<a class="pill {% if kind == k %}active{% endif %}" href="?kind={{ k }}">{{ v }}</a>{% endfor %}
+</div>
+<div class="card">
+  {% if page.object_list %}<ul class="list">{% for t in page.object_list %}{% include "_txn_row.html" %}{% endfor %}</ul>
+  {% else %}<p class="muted">No transactions.</p>{% endif %}
+  {% if page.has_other_pages %}<div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+    {% if page.has_previous %}<a class="btn sm ghost" href="?kind={{ kind }}&page={{ page.previous_page_number }}">← Newer</a>{% endif %}
+    <span class="small muted" style="align-self:center">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn sm ghost" href="?kind={{ kind }}&page={{ page.next_page_number }}">Older →</a>{% endif %}
+  </div>{% endif %}
+</div>
+{% endblock %}

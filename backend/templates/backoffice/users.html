@@ -1,0 +1,21 @@
+{% extends "backoffice/base.html" %}{% load humanize %}{% block title %}Customers{% endblock %}
+{% block heading %}Customers{% endblock %}
+{% block content %}
+<form method="get" class="filterbar">
+  <input name="q" value="{{ q }}" placeholder="Search name, username, email or phone">
+  <select name="filter"><option value="">All customers</option>
+    <option value="verified" {% if filter == 'verified' %}selected{% endif %}>Verified</option><option value="unverified" {% if filter == 'unverified' %}selected{% endif %}>Not verified</option>
+    <option value="frozen" {% if filter == 'frozen' %}selected{% endif %}>Frozen</option><option value="merchant" {% if filter == 'merchant' %}selected{% endif %}>Businesses</option></select>
+  <select name="region"><option value="">All regions</option>{% for k, v in regions %}<option value="{{ k }}" {% if region == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+  <button class="btn sm navy">Filter</button>
+</form>
+<div class="card"><div class="scroll"><table class="data">
+<thead><tr><th>Customer</th><th>Country</th><th>Joined</th><th>KYC</th><th class="r">Payments sent</th><th>Status</th></tr></thead>
+<tbody>{% for x in page %}<tr class="click" onclick="location.href='{% url 'bo_user' x.pk %}'">
+  <td><a href="{% url 'bo_user' x.pk %}"><strong>{{ x.display_name }}</strong></a>{% if x.is_merchant %} <span class="tag">Business</span>{% endif %}<br><span class="small muted">@{{ x.username }} · {{ x.phone }}</span></td>
+  <td class="nw">{{ x.country }}</td><td class="nw">{{ x.date_joined|date:"M j, Y" }}</td>
+  <td><span class="tag k{{ x.kyc_status }}">{{ x.kyc.get_status_display|default:"Not started" }}</span></td>
+  <td class="r">{{ x.n_tx }}</td><td>{% if x.is_frozen %}<span class="tag DECLINED">Frozen</span>{% else %}<span class="tag PAID">Active</span>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="6" class="muted">No customers match.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include "backoffice/_pager.html" %}
+{% endblock %}

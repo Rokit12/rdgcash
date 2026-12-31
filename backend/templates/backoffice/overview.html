@@ -1,0 +1,59 @@
+{% extends "backoffice/base.html" %}{% load humanize %}{% block title %}Admin overview{% endblock %}
+{% block heading %}Overview{% endblock %}
+{% block content %}
+<div class="kpis">
+  <div class="kpi"><div class="k">Volume, last 30 days</div><div class="v">${{ kpi.vol30|floatformat:0|intcomma }}</div>
+    <div class="s">{% if kpi.vol_change is not None %}<span class="{% if kpi.vol_change >= 0 %}green{% else %}red{% endif %}">{% if kpi.vol_change >= 0 %}▲{% else %}▼{% endif %} {{ kpi.vol_change|floatformat:1 }}%</span> vs previous 30 days{% else %}{{ kpi.tx30 }} transactions{% endif %}</div></div>
+  <div class="kpi"><div class="k">Fee revenue, 30 days</div><div class="v">${{ kpi.fees30|floatformat:2|intcomma }}</div><div class="s">{{ kpi.tx30|intcomma }} payments · today ${{ kpi.vol_today|floatformat:0|intcomma }}</div></div>
+  <div class="kpi"><div class="k">Customers</div><div class="v">{{ kpi.customers|intcomma }}</div><div class="s">+{{ kpi.signups7 }} this week · {{ kpi.verified_pct }}% verified</div></div>
+  <a class="kpi warnk" href="{% url 'bo_kyc' %}"><div class="k">KYC awaiting review</div><div class="v">{{ kpi.pending_kyc }}</div><div class="s">{% if kpi.frozen %}{{ kpi.frozen }} frozen account{{ kpi.frozen|pluralize }}{% else %}Open the queue →{% endif %}</div></a>
+  <div class="kpi"><div class="k">Cross-border share</div><div class="v">{{ kpi.xb_share }}%</div><div class="s">of 30-day volume</div></div>
+  <div class="kpi"><div class="k">Customer balances (float)</div><div class="v">${{ kpi.float_usd|floatformat:0|intcomma }}</div><div class="s">all wallets, at live rates</div></div>
+</div>
+
+<div class="grid bo-g">
+  <div class="card span2"><div class="card-h"><h2>Daily volume and fees (USD)</h2><span class="small muted">Last 30 days</span></div>
+    <div class="chart"><canvas id="c-daily"></canvas></div></div>
+  <div class="card"><div class="card-h"><h2>By product</h2></div><div class="chart"><canvas id="c-kinds"></canvas></div></div>
+</div>
+
+<div class="grid bo-g2">
+  <div class="card"><div class="card-h"><h2>Top corridors</h2><span class="small muted">30 days, USD</span></div>
+    {% for c in corridors %}<div class="bar-row"><div class="bl">{{ c.label }}{% if c.xb %} <span class="tag xb">Cross-border</span>{% endif %}</div>
+      <div class="bt"><div class="bf" style="width:{{ c.pct|floatformat:0 }}%"></div></div><div class="bv">${{ c.v|floatformat:0|intcomma }}<span class="muted small"> · {{ c.n }}</span></div></div>
+    {% empty %}<p class="muted">No transfers yet.</p>{% endfor %}</div>
+  <div class="card"><div class="card-h"><h2>Live FX feed</h2><a class="small" href="{% url 'bo_fx' %}">Manage →</a></div>
+    <dl class="kv"><dt>Provider</dt><dd>{{ fx.provider_label|truncatechars:34 }}</dd>
+      <dt>Status</dt><dd>{% if fx.paused %}<span class="tag PENDING">Paused</span>{% elif fx.stale %}<span class="tag DECLINED">Stale</span>{% else %}<span class="tag PAID">Live</span>{% endif %}</dd>
+      <dt>Last update</dt><dd>{{ fx.last_success|naturaltime|default:"never" }}</dd><dt>Refresh every</dt><dd>{{ fx.refresh_seconds }}s</dd>
+      <dt>Rate lock</dt><dd>{{ fx.quote_lock_seconds }}s</dd><dt>FX margin</dt><dd>{{ fx.markup_percent|floatformat:"-3" }}%</dd></dl>
+    {% if fx.last_error %}<p class="errorlist nonfield small" style="margin-top:12px">Last attempt failed: {{ fx.last_error|truncatechars:120 }}</p>{% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px"><div class="card-h"><h2>Latest transactions</h2><a class="small" href="{% url 'bo_transactions' %}">All transactions →</a></div>
+  {% include "backoffice/_tx_table.html" with txns=recent %}</div>
+{{ chart_daily|json_script:"d-daily" }}{{ chart_kinds|json_script:"d-kinds" }}
+{% endblock %}
+{% block scripts %}
+{% load static %}<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script>
+(function () {
+  if (!window.Chart) return;
+  Chart.defaults.font.family = "Poppins, system-ui, sans-serif"; Chart.defaults.color = "#5b6b85";
+  const d = JSON.parse(document.getElementById("d-daily").textContent), k = JSON.parse(document.getElementById("d-kinds").textContent);
+  const usd = v => "$" + Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 });
+  new Chart(document.getElementById("c-daily"), {
+    data: { labels: d.labels, datasets: [
+      { type: "bar", label: "Volume", data: d.volume, backgroundColor: "#16408f", borderRadius: 4, yAxisID: "y" },
+      { type: "line", label: "Fees", data: d.fees, borderColor: "#22b53c", backgroundColor: "#22b53c", tension: .35, pointRadius: 0, borderWidth: 2.5, yAxisID: "y1" }] },
+    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + usd(c.raw) } } },
+      scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } }, y: { ticks: { callback: usd }, grid: { color: "#eef2f8" } },
+                y1: { position: "right", grid: { display: false }, ticks: { callback: usd } } } } });
+  new Chart(document.getElementById("c-kinds"), {
+    type: "doughnut", data: { labels: k.labels, datasets: [{ data: k.values, backgroundColor: ["#16408f", "#22b53c", "#f5a524", "#0a1f4e", "#8fb4ff", "#39d353"], borderWidth: 0 }] },
+    options: { maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } }, tooltip: { callbacks: { label: c => c.label + ": " + usd(c.raw) } } } } });
+})();
+</script>
+{% endblock %}

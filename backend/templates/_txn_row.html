@@ -1,0 +1,8 @@
+{% load humanize %}<li class="row">
+  <div class="avatar {{ t.direction }}">{% if t.direction == 'in' %}↓{% elif t.direction == 'convert' %}⇄{% else %}↗{% endif %}</div>
+  <div class="main">
+    <a class="title" href="{% url 'transaction_detail' t.reference %}" style="color:inherit">{{ t.counterparty }}</a>
+    <div class="small muted">{{ t.get_kind_display }} · {{ t.created_at|naturaltime }}{% if t.cross_border %} <span class="tag xb">Cross-border</span>{% endif %}</div>
+  </div>
+  <div class="amt {% if t.direction == 'in' %}green{% endif %}">{% if t.direction == 'in' %}+{% endif %}{{ t.display_amount|intcomma }} <span class="small muted">{{ t.display_currency }}</span></div>
+</li>

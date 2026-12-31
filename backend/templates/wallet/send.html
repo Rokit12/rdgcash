@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block title %}Send money{% endblock %}
+{% block content %}
+<h1>Send money</h1>
+<p class="muted">To anyone on RDGCASH in America, Asia or Africa. They receive it in their home currency.</p>
+<div class="grid g2">
+  <div class="card">
+    <form method="post" id="send-form">{% csrf_token %}
+      <input type="hidden" name="step" value="review">
+      {% include "_form.html" %}
+      <div id="live-quote" class="small muted" style="min-height:1.5em;margin-bottom:4px"></div>
+      <div class="small muted" data-fx-status style="margin-bottom:12px"></div>
+      <button class="btn block">Review transfer</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Fees</h2>
+    <dl class="kv">
+      <dt>Same region, same currency</dt><dd class="green">Free</dd>
+      <dt>Same region, different currency</dt><dd>0.5%</dd>
+      <dt>Cross-border (e.g. USA → Kenya)</dt><dd>1.5%</dd>
+      <dt>Limit per transaction</dt><dd>USD 10,000</dd>
+    </dl>
+    <p class="small muted" style="margin-top:14px">The fee is added on top, so your recipient gets the full converted amount. Rates are mid-market and shown before you confirm.</p>
+  </div>
+</div>
+<script>
+// Live fee/FX preview using the REST API (session-authenticated).
+(function () {
+  const f = document.getElementById("send-form"), out = document.getElementById("live-quote");
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let t;
+  f.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 450); });
+  f.addEventListener("change", () => { clearTimeout(t); t = setTimeout(run, 150); });
+  window.addEventListener("fx:update", run);  // re-price instantly when live rates move
+  async function run() {
+    const body = { recipient: f.recipient.value, wallet: f.wallet.value, amount: f.amount.value };
+    if (!body.recipient || !body.amount) { out.textContent = ""; return; }
+    const r = await fetch("{% url 'api_quote' %}", { method: "POST", headers: { "Content-Type": "application/json",
+      "X-CSRFToken": f.csrfmiddlewaretoken.value }, body: JSON.stringify(body) });
+    const q = await r.json();
+    out.innerHTML = r.ok
+      ? `<span class="live-dot"></span><strong>${esc(q.recipient)}</strong> gets <strong class="green">${Number(q.amount_received).toLocaleString()} ${q.currency_received}</strong> · fee ${q.fee} ${q.currency} · rate ${(r => r >= 100 ? r.toFixed(2) : r >= 1 ? r.toFixed(4) : r.toPrecision(4))(Number(q.rate))}`
+      : esc(q.detail || "");
+  }
+})();
+</script>
+{% endblock %}

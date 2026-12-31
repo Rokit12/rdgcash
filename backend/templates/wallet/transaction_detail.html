@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load humanize rdg %}{% block title %}Receipt {{ t.reference }}{% endblock %}
+{% block content %}
+<a href="{% url 'transactions' %}" class="small">← History</a>
+<div style="max-width:560px;margin-top:10px"><div class="card">
+  <div style="text-align:center;margin-bottom:18px">
+    <div class="avatar {{ t.direction }}" style="margin:0 auto 10px;width:56px;height:56px;font-size:1.4rem">{% if t.direction == 'in' %}↓{% elif t.direction == 'convert' %}⇄{% else %}↗{% endif %}</div>
+    <div class="big-amount {% if t.direction == 'in' %}green{% endif %}">{% if t.direction == 'in' %}+{% endif %}{{ t.display_amount|intcomma }} {{ t.display_currency }}</div>
+    <div class="muted">{{ t.get_kind_display }} · {{ t.counterparty }}</div>
+    <span class="tag PAID" style="margin-top:6px">{{ t.get_status_display }}</span>
+  </div>
+  <dl class="kv">
+    <dt>Reference</dt><dd>{{ t.reference }}</dd>
+    <dt>Date</dt><dd>{{ t.created_at|date:"M j, Y · H:i" }}</dd>
+    {% if t.sender_wallet %}<dt>From</dt><dd>{{ t.sender_wallet.user.display_name }}</dd>{% endif %}
+    {% if t.receiver_wallet %}<dt>To</dt><dd>{% if t.biller %}{{ t.biller.name }}{% else %}{{ t.receiver_wallet.user.display_name }}{% endif %}</dd>{% endif %}
+    {% if t.bill_account %}<dt>{{ t.biller.account_label }}</dt><dd>{{ t.bill_account }}</dd>{% endif %}
+    {% if t.channel %}<dt>Channel</dt><dd>{{ t.channel }}</dd>{% endif %}
+    <dt>Amount sent</dt><dd>{{ t.amount_sent|intcomma }} {{ t.currency_sent_id }}</dd>
+    {% if t.fee %}<dt>Fee</dt><dd>{{ t.fee|intcomma }} {{ t.currency_sent_id }}</dd>{% endif %}
+    {% if t.currency_sent_id != t.currency_received_id %}<dt>Rate</dt><dd>1 {{ t.currency_sent_id }} = {{ t.rate|rate }} {{ t.currency_received_id }}</dd>{% endif %}
+    <dt>Amount received</dt><dd>{{ t.amount_received|intcomma }} {{ t.currency_received_id }}</dd>
+    {% if t.cross_border %}<dt>Route</dt><dd><span class="tag xb">Cross-border</span></dd>{% endif %}
+    {% if t.note %}<dt>Note</dt><dd>{{ t.note }}</dd>{% endif %}
+  </dl>
+  {% if t.direction == 'out' and t.receiver_wallet and not t.biller %}<a class="btn ghost block" style="margin-top:18px" href="{% url 'send' %}?to={{ t.receiver_wallet.user.username }}">Send again</a>{% endif %}
+</div></div>
+{% endblock %}

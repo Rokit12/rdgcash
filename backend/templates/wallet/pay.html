@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Pay{% endblock %}
+{% block content %}
+<h1>Pay for goods &amp; services</h1>
+<p class="muted">Utilities, airtime, school fees, shops and suppliers. Paying a person or business on RDGCASH directly? Use <a href="{% url 'send' %}">Send</a>.</p>
+<div class="pills">
+  {% for code, label in regions %}<a class="pill {% if region == code %}active{% endif %}" href="?region={{ code }}">{{ label }}</a>{% endfor %}
+</div>
+<form method="get" class="inline-form" style="margin-bottom:20px">
+  <input type="hidden" name="region" value="{{ region }}">
+  <select name="country" onchange="this.form.submit()"><option value="">All countries</option>{% for c in countries %}<option value="{{ c.code }}" {% if country == c.code %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <select name="category" onchange="this.form.submit()"><option value="">All categories</option>{% for k, v in categories %}<option value="{{ k }}" {% if category == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+</form>
+<div class="grid g3">
+  {% for b in billers %}
+  <a class="card biller" href="{% url 'pay_biller' b.pk %}">
+    <span class="tag">{{ b.get_category_display }}</span>
+    <strong>{{ b.name }}</strong>
+    <span class="small muted">{{ b.country }} · {{ b.country.currency_id }}</span>
+  </a>
+  {% empty %}<p class="muted">No billers match these filters.</p>{% endfor %}
+</div>
+{% endblock %}

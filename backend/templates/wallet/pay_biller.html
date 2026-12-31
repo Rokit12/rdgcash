@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Pay {{ biller.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'pay' %}?region={{ biller.country.region }}" class="small">← All billers</a>
+<h1 style="margin-top:8px">{{ biller.name }}</h1>
+<p class="muted">{{ biller.get_category_display }} · {{ biller.country }} · billed in {{ biller.country.currency_id }}</p>
+<div class="grid g2"><div class="card">
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="step" value="review">
+    {% include "_form.html" %}
+    <p class="small muted">Paying from another currency? We convert at the live rate and show you the total before you confirm.</p>
+    <button class="btn block">Review payment</button>
+  </form>
+</div></div>
+{% endblock %}

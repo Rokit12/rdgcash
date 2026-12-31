@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load humanize %}{% block title %}Receive{% endblock %}
+{% block content %}
+<h1>Receive money</h1>
+<div class="grid g2">
+  <div class="card balance-card">
+    <div class="label">Share these details to get paid</div>
+    <div class="amount" style="font-size:1.6rem">@{{ request.user.username }}</div>
+    <dl class="kv" style="position:relative;z-index:1">
+      <dt style="color:#b9c8ea">Phone</dt><dd>{{ request.user.phone }}</dd>
+      <dt style="color:#b9c8ea">Email</dt><dd>{{ request.user.email }}</dd>
+      <dt style="color:#b9c8ea">Money lands in</dt><dd>{{ receive_wallet.currency_id }} wallet</dd>
+    </dl>
+    <p class="small" style="color:#b9c8ea;position:relative;z-index:1;margin-top:14px">Senders anywhere in America, Asia or Africa pay in their currency; you receive {{ receive_wallet.currency_id }}.</p>
+  </div>
+
+  <div class="card">
+    <h2>Request money</h2>
+    <form method="post">{% csrf_token %}
+      {% with form=req_form %}{% include "_form.html" %}{% endwith %}
+      <p class="small muted">Requested in {{ receive_wallet.currency_id }}.</p>
+      <button class="btn block">Send request</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Add money</h2>
+    <p class="small muted">Top up from a card, bank or mobile money.</p>
+    <form method="post">{% csrf_token %}
+      {% with form=dep_form %}{% include "_form.html" %}{% endwith %}
+      <button class="btn navy block">Add money</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Your requests</h2>
+    {% if outgoing %}<ul class="list">{% for r in outgoing %}
+      <li class="row"><div class="main"><div class="title">{{ r.payer.display_name }}</div><div class="small muted">{{ r.note|default:"—" }} · {{ r.created_at|naturaltime }}</div></div>
+      <div class="amt">{{ r.currency.symbol }}{{ r.amount|intcomma }}<br><span class="tag {{ r.status }}">{{ r.get_status_display }}</span></div></li>
+    {% endfor %}</ul>{% else %}<p class="muted">No requests yet.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "backoffice/base.html" %}{% load humanize rdg %}{% block title %}Live FX{% endblock %}
+{% block heading %}Live FX{% endblock %}
+{% block content %}
+<div class="kpis">
+  <div class="kpi"><div class="k">Feed status</div><div class="v" style="font-size:1.25rem">{% if st.paused %}<span class="tag PENDING">Paused</span>{% elif st.stale %}<span class="tag DECLINED">Stale</span>{% else %}<span class="tag PAID">Live</span>{% endif %}</div><div class="s">{{ st.provider_label|truncatechars:48 }}</div></div>
+  <div class="kpi"><div class="k">Last successful update</div><div class="v" style="font-size:1.25rem">{{ st.last_success|naturaltime|default:"never" }}</div><div class="s">Provider data as of {{ st.provider_timestamp|date:"M j, H:i"|default:"—" }} UTC</div></div>
+  <div class="kpi"><div class="k">Refresh / rate lock</div><div class="v" style="font-size:1.25rem">{{ st.refresh_seconds }}s / {{ st.quote_lock_seconds }}s</div><div class="s">Margin {{ st.markup_percent|floatformat:"-3" }}%</div></div>
+</div>
+<div class="grid bo-g">
+  <div class="card span2"><div class="card-h"><h2>Rates (per 1 USD)</h2><form method="post">{% csrf_token %}<button class="btn sm" name="action" value="refresh">↻ Refresh now</button></form></div>
+    <div class="scroll"><table class="data">
+    <thead><tr><th>Currency</th><th class="r">Mid-market</th><th class="r">Customer rate</th><th class="r">24h</th><th>7-day trend</th><th>Updated</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td><strong>{{ r.c.code }}</strong> <span class="small muted">{{ r.c.name }}</span></td>
+      <td class="r nw"><span data-fx-pair="USD:{{ r.c.code }}">{{ r.c.usd_rate|rate }}</span></td>
+      <td class="r nw">{{ r.customer|rate }}</td>
+      <td class="r nw"><span class="chg" data-fx-change="{{ r.c.code }}">{% if r.change is not None %}{{ r.change|floatformat:2 }}%{% else %}—{% endif %}</span></td>
+      <td><svg class="spark" data-points="{{ r.spark|join:',' }}" viewBox="0 0 120 28" preserveAspectRatio="none"></svg></td>
+      <td class="nw small muted">{{ r.c.rate_updated_at|naturaltime|default:"seed data" }}</td>
+    </tr>{% endfor %}</tbody></table></div>
+    <p class="small muted" style="margin:10px 0 0">Customer rate = mid-market less the FX margin. Positive 24h change means the currency strengthened against USD.</p>
+  </div>
+  <div class="card"><h2>Feed settings</h2>
+    <form method="post">{% csrf_token %}{% include "_form.html" %}<button class="btn block">Save settings</button></form>
+    <p class="small muted" style="margin-top:12px">Free open.er-api.com updates once a day. For minute-level rates choose Open Exchange Rates on a paid plan and set the <code>FX_API_KEY</code> environment variable. Run <code>manage.py run_fx_updater</code> alongside the web app.</p>
+  </div>
+</div>
+<div class="card" style="margin-top:20px"><h2>Recent fetches</h2><div class="scroll"><table class="data">
+  <thead><tr><th>When</th><th>Provider</th><th>Result</th><th class="r">Currencies changed</th><th>Error</th></tr></thead>
+  <tbody>{% for f in fetches %}<tr><td class="nw">{{ f.fetched_at|date:"M j, H:i:s" }}</td><td>{{ f.provider }}</td>
+  <td>{% if f.ok %}<span class="tag PAID">OK</span>{% else %}<span class="tag DECLINED">Failed</span>{% endif %}</td><td class="r">{{ f.currencies_updated }}</td><td class="small muted">{{ f.error|truncatechars:90 }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">No fetches yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll("svg.spark").forEach(s => {
+  const p = (s.dataset.points || "").split(",").filter(Boolean).map(Number);
+  if (p.length < 2) { s.outerHTML = '<span class="small muted">collecting…</span>'; return; }
+  const mn = Math.min(...p), mx = Math.max(...p), rng = mx - mn || 1;
+  // Rate is units per USD: draw the currency's strength (inverse), so up = stronger.
+  const pts = p.map((v, i) => `${(i / (p.length - 1) * 120).toFixed(1)},${(2 + (v - mn) / rng * 24).toFixed(1)}`).join(" ");
+  const up = p[p.length - 1] <= p[0];
+  s.innerHTML = `<polyline points="${pts}" fill="none" stroke="${up ? "#22b53c" : "#d93b3b"}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>`;
+});
+</script>{% endblock %}

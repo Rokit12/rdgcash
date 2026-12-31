@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load humanize %}{% block title %}Requests{% endblock %}
+{% block content %}
+<h1>Money requests</h1>
+<div class="grid g2">
+  <div class="card">
+    <h2>Sent to you</h2>
+    {% if incoming %}<ul class="list">{% for r in incoming %}
+      <li class="row" style="flex-wrap:wrap">
+        <div class="main"><div class="title">{{ r.requester.display_name }}</div><div class="small muted">{{ r.requester.country }} · {{ r.note|default:"Payment request" }} · {{ r.created_at|naturaltime }}</div></div>
+        <div class="amt">{{ r.currency.symbol }}{{ r.amount|intcomma }} {{ r.currency_id }}<br><span class="tag {{ r.status }}">{{ r.get_status_display }}</span></div>
+        {% if r.status == 'PENDING' %}
+        <div style="width:100%;display:flex;gap:8px;justify-content:flex-end">
+          <form method="post" action="{% url 'request_action' r.pk 'pay' %}" class="inline-form">{% csrf_token %}
+            <select name="wallet">{% for w in wallets %}<option value="{{ w.pk }}" {% if w.currency_id == r.currency_id %}selected{% endif %}>{{ w.currency_id }} {{ w.balance|intcomma }}</option>{% endfor %}</select>
+            <button class="btn sm">Pay</button>
+          </form>
+          <form method="post" action="{% url 'request_action' r.pk 'decline' %}">{% csrf_token %}<button class="btn sm ghost">Decline</button></form>
+        </div>{% endif %}
+      </li>{% endfor %}</ul>{% else %}<p class="muted">Nothing here.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Sent by you</h2>
+    {% if outgoing %}<ul class="list">{% for r in outgoing %}
+      <li class="row"><div class="main"><div class="title">{{ r.payer.display_name }}</div><div class="small muted">{{ r.note|default:"—" }}</div></div>
+      <div class="amt">{{ r.currency.symbol }}{{ r.amount|intcomma }}<br><span class="tag {{ r.status }}">{{ r.get_status_display }}</span></div>
+      {% if r.status == 'PENDING' %}<form method="post" action="{% url 'request_action' r.pk 'cancel' %}">{% csrf_token %}<button class="btn sm ghost">Cancel</button></form>{% endif %}
+      </li>{% endfor %}</ul>{% else %}<p class="muted">You haven't requested money yet. <a href="{% url 'receive' %}">Request now</a>.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

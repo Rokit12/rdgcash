@@ -1,0 +1,24 @@
+{% extends "public.html" %}{% block title %}About us{% endblock %}
+{% block page %}
+<section class="pub-wrap doc">
+  <h1>About RDGCASH</h1>
+  <p class="lead-d">RDGCASH is a digital wallet for people and businesses that move money between America, Asia and Africa.</p>
+  <h2>Our mission</h2>
+  <p>Too many families and small businesses pay high fees and wait days to move money across borders. We want sending money to Nairobi, paying a supplier in Guangzhou or receiving payment from New York to be as simple as sending a message, with the cost shown upfront.</p>
+  <h2>Who we serve</h2>
+  <ul>
+    <li><strong>Families</strong> sending support home and paying school fees and bills.</li>
+    <li><strong>Traders and SMEs</strong> paying suppliers in Asia and getting paid by customers abroad.</li>
+    <li><strong>Businesses</strong> collecting payments in several currencies.</li>
+  </ul>
+  <h2>What we stand for</h2>
+  <ul>
+    <li><strong>Fast:</strong> transfers between RDGCASH wallets arrive instantly.</li>
+    <li><strong>Secure:</strong> every customer is verified, and every transaction is recorded in an auditable ledger.</li>
+    <li><strong>Global:</strong> 17 countries and 16 currencies across three continents, with more coming.</li>
+    <li><strong>Inclusive:</strong> mobile money, cards and bank accounts all work as ways in and out.</li>
+  </ul>
+  <h2 id="contact">Contact</h2>
+  <p>Email <a href="mailto:{{ COMPANY.email }}">{{ COMPANY.email }}</a><br>{{ COMPANY.legal_name }}, {{ COMPANY.address }}</p>
+</section>
+{% endblock %}

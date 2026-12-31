@@ -1,0 +1,9 @@
+{% extends "backoffice/base.html" %}{% load humanize %}{% block title %}Audit log{% endblock %}
+{% block heading %}Audit log{% endblock %}
+{% block content %}
+<div class="card"><div class="scroll"><table class="data">
+<thead><tr><th>When</th><th>Staff</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead>
+<tbody>{% for a in page %}<tr><td class="nw">{{ a.at|date:"M j, Y H:i:s" }}</td><td>{{ a.staff.username|default:"—" }}</td><td><code>{{ a.action }}</code></td><td>{{ a.target }}</td><td class="small muted">{{ a.detail }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No staff actions yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include "backoffice/_pager.html" %}
+{% endblock %}

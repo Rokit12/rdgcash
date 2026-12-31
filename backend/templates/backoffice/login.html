@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Staff sign in{% endblock %}
+{% block body %}
+<div class="bo-login">
+  <div class="card">
+    <div class="brand" style="color:var(--ink);margin:0 0 6px;padding:0"><span class="mark">R</span><span>RDG<b style="color:var(--green-600)">CASH</b></span></div>
+    <div class="bo-label" style="color:var(--muted);margin:0 0 18px">ADMIN DASHBOARD</div>
+    <h1>Staff sign in</h1>
+    <form method="post">{% csrf_token %}{% include "_form.html" %}<button class="btn block">Sign in</button></form>
+    {% if user.is_authenticated and not user.is_staff %}<p class="errorlist nonfield" style="margin-top:14px">You're signed in as a customer. Sign in with a staff account to continue.</p>{% endif %}
+    <p class="small muted" style="margin-top:16px"><a href="{% url 'home' %}">← Back to website</a></p>
+  </div>
+</div>
+{% endblock %}

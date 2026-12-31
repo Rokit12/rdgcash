@@ -1,0 +1,11 @@
+{% extends "public.html" %}{% block title %}Cookie Policy{% endblock %}
+{% block page %}<section class="pub-wrap doc">
+<h1>Cookie Policy</h1>{% include "pages/_legal_note.html" %}
+<p>Cookies are small files stored by your browser. RDGCASH uses only the cookies needed to run the service securely.</p>
+<table class="ctable"><thead><tr><th>Cookie</th><th>Purpose</th><th>Duration</th></tr></thead><tbody>
+<tr><td><code>sessionid</code></td><td>Keeps you signed in</td><td>2 weeks, or until you sign out</td></tr>
+<tr><td><code>csrftoken</code></td><td>Protects forms against cross-site request forgery</td><td>1 year</td></tr>
+<tr><td><code>messages</code></td><td>Shows one-time confirmation messages</td><td>Session</td></tr>
+</tbody></table>
+<p>We do not use advertising or third-party tracking cookies. If we add analytics in future we will ask for your consent first. You can delete cookies in your browser settings, but you will need to sign in again.</p>
+</section>{% endblock %}

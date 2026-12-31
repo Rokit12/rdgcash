@@ -1,0 +1,57 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RDGCASH{% endblock %} · Fast · Secure · Global</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% block body %}
+{% with u=request.resolver_match.url_name %}
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="{% url 'dashboard' %}"><span class="mark">R</span><span>RDG<b>CASH</b></span></a>
+    <nav class="nav">
+      <a href="{% url 'dashboard' %}" class="{% if u == 'dashboard' %}active{% endif %}"><span class="ico">⌂</span>Home</a>
+      <a href="{% url 'send' %}" class="{% if u == 'send' %}active{% endif %}"><span class="ico">↗</span>Send</a>
+      <a href="{% url 'receive' %}" class="{% if u == 'receive' %}active{% endif %}"><span class="ico">↓</span>Receive</a>
+      <a href="{% url 'pay' %}" class="{% if u == 'pay' or u == 'pay_biller' %}active{% endif %}"><span class="ico">▤</span>Pay</a>
+      <a href="{% url 'requests' %}" class="{% if u == 'requests' %}active{% endif %}"><span class="ico">⇄</span>Requests{% if pending_request_count %}<span class="badge">{{ pending_request_count }}</span>{% endif %}</a>
+      <a href="{% url 'wallets' %}" class="{% if u == 'wallets' %}active{% endif %}"><span class="ico">◎</span>Wallets</a>
+      <a href="{% url 'transactions' %}" class="{% if u == 'transactions' or u == 'transaction_detail' %}active{% endif %}"><span class="ico">☰</span>History</a>
+      <a href="{% url 'kyc' %}" class="{% if u == 'kyc' %}active{% endif %}"><span class="ico">✓</span>Verify identity{% if request.user.kyc_status != 'VERIFIED' %}<span class="badge warn">!</span>{% endif %}</a>
+    </nav>
+    <div class="foot">
+      Signed in as <strong>{{ request.user.display_name }}</strong><br>
+      {{ request.user.country }}<br>
+      {% if request.user.is_staff %}<a class="btn sm" href="{% url 'bo_overview' %}" style="margin:6px 0">Admin dashboard</a>{% endif %}
+      <div class="legal-links"><a href="{% url 'privacy' %}">Privacy</a> · <a href="{% url 'terms' %}">Terms</a> · <a href="{% url 'about' %}">About</a></div>
+      <form method="post" action="{% url 'logout' %}" style="margin-top:8px">{% csrf_token %}<button class="btn sm ghost" style="color:#fff;border-color:rgba(255,255,255,.25)">Log out</button></form>
+    </div>
+  </aside>
+  <main>
+    {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% if request.user.kyc_status != 'VERIFIED' and request.resolver_match.url_name != 'kyc' %}
+    <div class="kyc-banner">{% if request.user.kyc_status == 'PENDING' %}<span>⏳ Your identity documents are <strong>under review</strong>. You can receive money now; sending and paying unlock once you're verified.</span>
+    {% elif request.user.kyc_status == 'REJECTED' %}<span>Your verification needs attention.</span><a class="btn sm" href="{% url 'kyc' %}">Fix now</a>
+    {% else %}<span><strong>Verify your identity</strong> to start sending, paying and adding money. It takes about 3 minutes.</span><a class="btn sm" href="{% url 'kyc' %}">Verify now</a>{% endif %}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<nav class="bottom-nav">
+  <a href="{% url 'dashboard' %}" class="{% if u == 'dashboard' %}active{% endif %}"><span class="ico">⌂</span>Home</a>
+  <a href="{% url 'send' %}" class="{% if u == 'send' %}active{% endif %}"><span class="ico">↗</span>Send</a>
+  <a href="{% url 'receive' %}" class="{% if u == 'receive' %}active{% endif %}"><span class="ico">↓</span>Receive</a>
+  <a href="{% url 'pay' %}" class="{% if u == 'pay' %}active{% endif %}"><span class="ico">▤</span>Pay</a>
+  <a href="{% url 'transactions' %}" class="{% if u == 'transactions' %}active{% endif %}"><span class="ico">☰</span>History</a>
+</nav>
+{% endwith %}
+{% endblock %}
+{% if request.user.is_authenticated %}<script src="{% static 'js/live-fx.js' %}" data-url="{% url 'api_rates' %}"></script>{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

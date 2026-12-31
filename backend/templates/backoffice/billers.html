@@ -1,0 +1,14 @@
+{% extends "backoffice/base.html" %}{% load humanize %}{% block title %}Billers{% endblock %}
+{% block heading %}Billers &amp; suppliers{% endblock %}
+{% block content %}
+<div class="pills"><a class="pill {% if not region %}active{% endif %}" href="?">All</a>{% for k, v in regions %}<a class="pill {% if region == k %}active{% endif %}" href="?region={{ k }}">{{ v }}</a>{% endfor %}</div>
+<div class="grid bo-g">
+  <div class="card span2"><div class="scroll"><table class="data">
+    <thead><tr><th>Biller</th><th>Category</th><th>Country</th><th class="r">Payments</th><th class="r">Volume (USD)</th><th>Status</th></tr></thead>
+    <tbody>{% for b in billers %}<tr><td><strong>{{ b.name }}</strong><br><span class="small muted">{{ b.account_label }}</span></td><td>{{ b.get_category_display }}</td>
+      <td class="nw">{{ b.country }}</td><td class="r">{{ b.n }}</td><td class="r">${{ b.v|default:0|floatformat:0|intcomma }}</td>
+      <td><form method="post">{% csrf_token %}<button class="btn sm {% if b.is_active %}ghost{% endif %}" name="toggle" value="{{ b.pk }}">{% if b.is_active %}Active · disable{% else %}Disabled · enable{% endif %}</button></form></td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><h2>Add a biller</h2><form method="post">{% csrf_token %}{% include "_form.html" %}<button class="btn block">Add biller</button></form>
+    <p class="small muted" style="margin-top:10px">A verified settlement account is created automatically in the biller's local currency.</p></div>
+</div>
+{% endblock %}

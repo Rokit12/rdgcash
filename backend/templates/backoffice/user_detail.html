@@ -1,0 +1,27 @@
+{% extends "backoffice/base.html" %}{% load humanize %}{% block title %}{{ u.display_name }}{% endblock %}
+{% block heading %}<a href="{% url 'bo_users' %}" class="small" style="font-weight:500">← Customers</a><br>{{ u.display_name }} {% if u.is_frozen %}<span class="tag DECLINED" style="vertical-align:middle">Frozen</span>{% endif %}{% endblock %}
+{% block content %}
+<div class="kpis">
+  <div class="kpi"><div class="k">Balance (USD, live)</div><div class="v">${{ balance_usd|floatformat:2|intcomma }}</div><div class="s">{{ wallets|length }} wallet{{ wallets|length|pluralize }}</div></div>
+  <div class="kpi"><div class="k">Sent, all time</div><div class="v">${{ stats.v|default:0|floatformat:0|intcomma }}</div><div class="s">{{ stats.n }} payments</div></div>
+  <div class="kpi"><div class="k">KYC</div><div class="v" style="font-size:1.2rem"><span class="tag k{{ u.kyc_status }}">{{ u.kyc.get_status_display|default:"Not started" }}</span></div><div class="s">{% if u.kyc %}<a href="{% url 'bo_kyc_detail' u.kyc.pk %}">Open KYC file →</a>{% endif %}</div></div>
+</div>
+<div class="grid bo-g2">
+  <div class="card"><h2>Profile</h2><dl class="kv">
+    <dt>Username</dt><dd>@{{ u.username }}</dd><dt>Email</dt><dd>{{ u.email }}</dd><dt>Phone</dt><dd>{{ u.phone }}</dd>
+    <dt>Country</dt><dd>{{ u.country }} · {{ u.region|title }}</dd><dt>Joined</dt><dd>{{ u.date_joined|date:"M j, Y" }}</dd>
+    <dt>Last sign-in</dt><dd>{{ u.last_login|naturaltime|default:"—" }}</dd><dt>Terms accepted</dt><dd>{{ u.accepted_terms_at|date:"M j, Y"|default:"—" }}</dd></dl>
+    <h2 style="margin-top:18px">Wallets</h2>
+    <div class="wallet-chips">{% for w in wallets %}<div class="chip {% if w.is_primary %}primary{% endif %}"><div class="cur">{{ w.currency_id }}</div><div class="val">{{ w.currency.symbol }}{{ w.balance|intcomma }}</div></div>{% endfor %}</div>
+  </div>
+  <div class="card"><h2>Account controls</h2>
+    {% if u.is_frozen %}<p>Frozen: <strong>{{ u.frozen_reason }}</strong>. The customer can sign in and receive money but cannot send, pay, convert or withdraw.</p>
+      <form method="post">{% csrf_token %}<button class="btn" name="action" value="unfreeze">Unfreeze account</button></form>
+    {% else %}<p class="muted">Freezing blocks all outgoing money movement. Incoming payments still arrive.</p>
+      <form method="post" class="reject">{% csrf_token %}<input name="reason" placeholder="Reason (internal)" maxlength="200"><button class="btn ghost danger" name="action" value="freeze">Freeze account</button></form>{% endif %}
+    <h2 style="margin-top:20px">Staff activity on this account</h2>
+    {% for a in log %}<div class="small" style="padding:6px 0;border-bottom:1px solid var(--line)"><strong>{{ a.action }}</strong> by {{ a.staff.username|default:"—" }} · {{ a.at|naturaltime }}{% if a.detail %}<br><span class="muted">{{ a.detail }}</span>{% endif %}</div>{% empty %}<p class="small muted">None yet.</p>{% endfor %}
+  </div>
+</div>
+<div class="card" style="margin-top:20px"><h2>Recent transactions</h2>{% include "backoffice/_tx_table.html" with txns=txns %}</div>
+{% endblock %}

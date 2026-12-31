@@ -1,0 +1,10 @@
+{% load humanize %}<div class="scroll"><table class="data">
+<thead><tr><th>Reference</th><th>When</th><th>Type</th><th>From</th><th>To</th><th class="r">Sent</th><th class="r">Received</th><th class="r">USD</th><th class="r">Fee</th></tr></thead>
+<tbody>{% for t in txns %}<tr>
+  <td><code>{{ t.reference }}</code></td><td class="nw">{{ t.created_at|date:"M j, H:i" }}</td>
+  <td>{{ t.get_kind_display }}{% if t.cross_border %} <span class="tag xb">XB</span>{% endif %}</td>
+  <td>{% if t.sender_wallet %}<a href="{% url 'bo_user' t.sender_wallet.user_id %}">{{ t.sender_wallet.user.display_name|truncatechars:22 }}</a>{% else %}<span class="muted">{{ t.channel }}</span>{% endif %}</td>
+  <td>{% if t.biller %}{{ t.biller.name|truncatechars:22 }}{% elif t.receiver_wallet %}<a href="{% url 'bo_user' t.receiver_wallet.user_id %}">{{ t.receiver_wallet.user.display_name|truncatechars:22 }}</a>{% else %}<span class="muted">{{ t.channel }}</span>{% endif %}</td>
+  <td class="r nw">{{ t.amount_sent|intcomma }} {{ t.currency_sent_id }}</td><td class="r nw">{{ t.amount_received|intcomma }} {{ t.currency_received_id }}</td>
+  <td class="r nw">${{ t.amount_usd|intcomma }}</td><td class="r nw">{% if t.fee_usd %}${{ t.fee_usd }}{% else %}<span class="muted">—</span>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="9" class="muted">No transactions match.</td></tr>{% endfor %}</tbody></table></div>

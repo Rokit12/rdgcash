@@ -1,0 +1,32 @@
+{% extends "public.html" %}{% block title %}Privacy Policy{% endblock %}
+{% block page %}<section class="pub-wrap doc">
+<h1>Privacy Policy</h1>{% include "pages/_legal_note.html" %}
+<p>This policy explains what personal data {{ COMPANY.legal_name }} ("RDGCASH", "we") collects when you use our website, apps and services, why we collect it, and your rights.</p>
+<h2>1. Data we collect</h2>
+<ul>
+<li><strong>Account data:</strong> name, username, email, phone number, country, password (stored only as a secure hash).</li>
+<li><strong>Identity (KYC) data:</strong> legal name, date of birth, nationality, address, occupation, source of funds, ID document details and images, and a selfie. Business accounts also provide registration details and documents.</li>
+<li><strong>Transaction data:</strong> amounts, currencies, recipients, billers, account or meter numbers, notes, dates and references.</li>
+<li><strong>Technical data:</strong> IP address, device and browser information, and security logs.</li>
+</ul>
+<h2>2. Why we use it</h2>
+<ul>
+<li>To open and run your account and process payments (performance of our contract with you).</li>
+<li>To verify your identity and prevent fraud, money laundering and terrorist financing (legal obligation).</li>
+<li>To secure our services, investigate problems and improve the product (legitimate interests).</li>
+<li>To send service messages such as receipts, security alerts and password resets. Marketing is sent only with your consent, and you can opt out at any time.</li>
+</ul>
+<h2>3. Who we share it with</h2>
+<p>We never sell your personal data. We share it only where needed with: the people and businesses you pay or request money from (your name and the payment details); payment, banking and mobile-money partners; identity-verification and fraud-prevention providers; cloud hosting providers; professional advisers; and regulators, courts or law enforcement where the law requires it.</p>
+<h2>4. International transfers</h2>
+<p>RDGCASH works across America, Asia and Africa, so your data may be processed in countries other than your own. Where we do this we use appropriate safeguards such as contractual clauses required by applicable data-protection laws.</p>
+<h2>5. How long we keep it</h2>
+<p>We keep identity and transaction records for as long as financial and anti-money-laundering laws require, usually at least 5 years after the end of our relationship with you, and other data only as long as needed for the purposes above.</p>
+<h2>6. Security</h2>
+<p>We protect data with encryption in transit, access controls, private storage for identity documents that only authorised staff can open, and audit logs of every balance change.</p>
+<h2>7. Your rights</h2>
+<p>Depending on where you live (for example under the GDPR, Kenya's Data Protection Act, Nigeria's NDPA, South Africa's POPIA, India's DPDP Act or US state laws), you may have the right to access, correct, delete or port your data, to object to or restrict processing, and to withdraw consent. Some data must be kept by law even if you ask us to delete it. Contact <a href="mailto:{{ COMPANY.privacy_email }}">{{ COMPANY.privacy_email }}</a>. You can also complain to your local data-protection authority.</p>
+<h2>8. Children</h2><p>RDGCASH is only for people aged 18 or over.</p>
+<h2>9. Changes</h2><p>We will tell you about important changes by email or in the app before they take effect.</p>
+<h2>10. Contact</h2><p>{{ COMPANY.legal_name }}, {{ COMPANY.address }}. Email <a href="mailto:{{ COMPANY.privacy_email }}">{{ COMPANY.privacy_email }}</a>.</p>
+</section>{% endblock %}

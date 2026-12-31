@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% load humanize rdg %}{% block title %}{{ title }}{% if quote.lock_seconds %}
+<script>
+(function () {
+  const box = document.getElementById("rate-lock"), total = +box.dataset.seconds, left = document.getElementById("lock-left"),
+        ring = document.getElementById("lock-ring"), form = document.getElementById("confirm-form"), C = 2 * Math.PI * 15.5;
+  const end = Date.now() + total * 1000;
+  ring.style.strokeDasharray = C;
+  const tick = () => {
+    const s = Math.max(0, (end - Date.now()) / 1000);
+    left.textContent = Math.ceil(s);
+    ring.style.strokeDashoffset = C * (1 - s / total);
+    if (s <= 0) {  // lock expired: re-quote at the latest live rate
+      box.classList.add("expired");
+      box.querySelector("strong").textContent = "Rate expired: getting the latest live rate…";
+      document.getElementById("step-field").value = "review";
+      form.querySelector("button").disabled = true;
+      form.submit();
+      return;
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
+})();
+</script>{% endif %}
+{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div style="max-width:560px">
+  <div class="card">
+    {% if recipient %}<p class="muted">Sending to</p><h2>{{ recipient.display_name }}</h2><p class="small muted">{{ recipient.country }} · @{{ recipient.username }}</p>{% endif %}
+    {% if biller %}<p class="muted">Paying</p><h2>{{ biller.name }}</h2><p class="small muted">{{ biller.get_category_display }} · {{ biller.country }}</p>{% endif %}
+    <dl class="kv" style="margin-top:18px">
+      <dt>Amount</dt><dd>{{ quote.amount|intcomma }} {{ quote.currency.code }}</dd>
+      <dt>Fee ({{ quote.fee_percent|floatformat:"-2" }}%){% if quote.cross_border %} <span class="tag xb">Cross-border</span>{% endif %}</dt><dd>{{ quote.fee|intcomma }} {{ quote.currency.code }}</dd>
+      {% if quote.currency.code != quote.currency_received.code %}<dt>Live exchange rate</dt><dd>1 {{ quote.currency.code }} = {{ quote.rate|rate }} {{ quote.currency_received.code }}</dd>{% endif %}
+      <dt class="total">You pay</dt><dd class="total">{{ quote.total_debit|intcomma }} {{ quote.currency.code }}</dd>
+      <dt>{% if biller %}{{ biller.name }} receives{% else %}They receive{% endif %}</dt><dd class="green big-amount" style="font-size:1.4rem">{{ quote.amount_received|intcomma }} {{ quote.currency_received.code }}</dd>
+    </dl>
+    {% if quote.lock_seconds %}
+    <div class="rate-lock" id="rate-lock" data-seconds="{{ quote.lock_seconds }}">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="track"/><circle cx="18" cy="18" r="15.5" class="ring" id="lock-ring"/></svg>
+      <div><strong>Rate locked for <span id="lock-left">{{ quote.lock_seconds }}</span>s</strong><br><span class="small muted">Confirm in time to get exactly this rate. After that we'll fetch the latest live rate.</span></div>
+    </div>{% endif %}
+    <form method="post" id="confirm-form" style="margin-top:22px;display:flex;gap:10px">{% csrf_token %}
+      {% for f in form %}<input type="hidden" name="{{ f.html_name }}" value="{{ f.value|default_if_none:'' }}">{% endfor %}
+      <input type="hidden" name="lock_token" value="{{ quote.lock_token }}">
+      <input type="hidden" name="send_amount" value="{{ quote.amount }}">
+      <input type="hidden" name="step" value="confirm" id="step-field">
+      <button class="btn">{{ action }}</button>
+      <a class="btn ghost" href="javascript:history.back()">Edit</a>
+    </form>
+  </div>
+</div>
+{% if quote.lock_seconds %}
+<script>
+(function () {
+  const box = document.getElementById("rate-lock"), total = +box.dataset.seconds, left = document.getElementById("lock-left"),
+        ring = document.getElementById("lock-ring"), form = document.getElementById("confirm-form"), C = 2 * Math.PI * 15.5;
+  const end = Date.now() + total * 1000;
+  ring.style.strokeDasharray = C;
+  const tick = () => {
+    const s = Math.max(0, (end - Date.now()) / 1000);
+    left.textContent = Math.ceil(s);
+    ring.style.strokeDashoffset = C * (1 - s / total);
+    if (s <= 0) {  // lock expired: re-quote at the latest live rate
+      box.classList.add("expired");
+      box.querySelector("strong").textContent = "Rate expired: getting the latest live rate…";
+      document.getElementById("step-field").value = "review";
+      form.querySelector("button").disabled = true;
+      form.submit();
+      return;
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
+})();
+</script>{% endif %}
+{% endblock %}

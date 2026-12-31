@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Create account{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  {% include "accounts/_hero.html" %}
+  <div class="auth-form">
+    <h1>Open your RDGCASH account</h1>
+    <p class="muted">Free in under a minute. Your home wallet opens in your country's currency.</p>
+    <form method="post">{% csrf_token %}
+      {% include "_form.html" %}
+      <button class="btn block">Create account</button>
+    </form>
+    <p class="muted small" style="margin-top:18px"><a href="{% url 'home' %}">← Home</a> · <a href="{% url 'privacy' %}">Privacy</a> · <a href="{% url 'terms' %}">Terms</a></p>
+    <p class="muted" style="margin-top:6px">Already have an account? <a href="{% url 'login' %}"><strong>Log in</strong></a></p>
+  </div>
+</div>
+{% endblock %}

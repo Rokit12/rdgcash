@@ -1,0 +1,22 @@
+{% extends "backoffice/base.html" %}{% load humanize %}{% block title %}Transactions{% endblock %}
+{% block heading %}Transactions{% endblock %}
+{% block content %}
+<form method="get" class="filterbar">
+  <input name="q" value="{{ g.q }}" placeholder="Reference, customer or biller">
+  <select name="kind"><option value="">All types</option>{% for k, v in kinds %}<option value="{{ k }}" {% if g.kind == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+  <select name="days"><option value="">All time</option>
+    <option value="1" {% if g.days == '1' %}selected{% endif %}>Last 24 hours</option><option value="7" {% if g.days == '7' %}selected{% endif %}>Last 7 days</option>
+    <option value="30" {% if g.days == '30' %}selected{% endif %}>Last 30 days</option></select>
+  <input name="min" value="{{ g.min }}" placeholder="Min USD" style="max-width:120px" inputmode="decimal">
+  <label class="check" style="margin:0"><input type="checkbox" name="xb" value="1" {% if g.xb == '1' %}checked{% endif %}> <span>Cross-border only</span></label>
+  <button class="btn sm navy">Filter</button>
+  <a class="btn sm ghost" href="?{{ qs }}&export=csv">Export CSV</a>
+</form>
+<div class="kpis slim">
+  <div class="kpi"><div class="k">Transactions</div><div class="v">{{ totals.n|intcomma }}</div></div>
+  <div class="kpi"><div class="k">Volume (USD)</div><div class="v">${{ totals.v|default:0|floatformat:0|intcomma }}</div></div>
+  <div class="kpi"><div class="k">Fees (USD)</div><div class="v">${{ totals.f|default:0|floatformat:2|intcomma }}</div></div>
+</div>
+<div class="card">{% include "backoffice/_tx_table.html" with txns=page.object_list %}</div>
+{% include "backoffice/_pager.html" %}
+{% endblock %}

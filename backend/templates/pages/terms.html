@@ -1,0 +1,30 @@
+{% extends "public.html" %}{% block title %}Terms of Service{% endblock %}
+{% block page %}<section class="pub-wrap doc">
+<h1>Terms of Service</h1>{% include "pages/_legal_note.html" %}
+<p>These terms are an agreement between you and {{ COMPANY.legal_name }} ("RDGCASH", "we") for use of the RDGCASH wallet, website, apps and API. By opening an account you accept them.</p>
+<h2>1. Eligibility</h2>
+<p>You must be at least 18, live in a country we support, and give accurate information. Business accounts must be opened by an authorised representative.</p>
+<h2>2. Your account and verification</h2>
+<p>You must complete identity verification (KYC) before sending, paying, converting, adding or withdrawing money. We may ask for more information at any time, set limits based on your verification level, and refuse or close accounts as the law requires. Keep your password safe and tell us at once if you think your account has been accessed without permission.</p>
+<h2>3. Payments</h2>
+<ul>
+<li>Before you confirm, we show the amount, fee, exchange rate and what the recipient receives. Once you confirm, a payment to another RDGCASH wallet is completed immediately and generally cannot be cancelled.</li>
+<li>Check recipient details carefully. We are not responsible for payments sent to the wrong person because of details you entered, but we will help you try to recover them.</li>
+<li>Bill and supplier payments are credited to the biller's account; disputes about goods or services are between you and the seller.</li>
+<li>We may delay, refuse or reverse a payment if we suspect fraud, a sanctions breach or an error, or if the law requires it.</li>
+</ul>
+<h2>4. Fees and exchange rates</h2>
+<p>Current fees are published on our <a href="{% url 'home' %}#fees">fees section</a>. Exchange rates are set by us and can change at any time; the rate shown on your review screen is the one applied.</p>
+<h2>5. Prohibited use</h2>
+<p>You may not use RDGCASH for illegal activity, fraud, money laundering, terrorist financing, sanctioned persons or countries, gambling where it is unlawful, or to evade taxes, or let anyone else use your account.</p>
+<h2>6. Your money</h2>
+<p>Customer funds are held in accordance with the safeguarding rules that apply to our licence in each market. Wallet balances do not earn interest.</p>
+<h2>7. Suspension and closure</h2>
+<p>You can close your account at any time after withdrawing your balance. We may suspend or close accounts that breach these terms, with notice where the law allows.</p>
+<h2>8. Liability</h2>
+<p>We are responsible for processing your payments correctly. To the extent the law allows, we are not liable for indirect losses or for events beyond our reasonable control. Nothing in these terms limits rights you have under consumer-protection law.</p>
+<h2>9. Complaints</h2>
+<p>Email <a href="mailto:{{ COMPANY.email }}">{{ COMPANY.email }}</a>. We aim to respond within 15 business days. If you are not satisfied you may be able to refer your complaint to the financial ombudsman or regulator in your country.</p>
+<h2>10. Changes and governing law</h2>
+<p>We will give you notice of material changes. These terms are governed by the laws of the country of the RDGCASH entity that serves you.</p>
+</section>{% endblock %}
