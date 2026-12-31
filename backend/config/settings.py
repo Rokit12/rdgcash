@@ -151,3 +151,6 @@ RDGCASH = {
     # Wallet created automatically at sign-up gets this demo top-up (dev only).
     "SIGNUP_DEMO_CREDIT_USD": Decimal("0"),
 }
+
+# Pages may be framed by this site only (e.g. device previews); other sites are blocked.
+X_FRAME_OPTIONS = "SAMEORIGIN"
