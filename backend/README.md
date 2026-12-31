@@ -35,6 +35,19 @@ Open http://127.0.0.1:8000. Demo logins (password `rdgcash-demo-2026`):
 
 Run tests: `python manage.py test`
 
+## Deploy on Vercel
+
+Vercel detects `manage.py` and runs Django as a serverless function. In the Vercel project, set **Root Directory** to `backend`.
+
+- **Out of the box (demo mode):** with no database connected, each deploy builds a demo database (`build.py`), and every function instance starts from a fresh copy of it in `/tmp`. Debug pages are off, and the `*.vercel.app` hosts are allowed automatically. Changes reset on redeploys and cold starts, and separate instances don't share data, so use this for demos only.
+- **For real data:** add a Postgres database under **Storage**, for example Neon. This sets `DATABASE_URL`, and the build then runs migrations and loads reference data. To also load the demo customers and history once, set `RDGCASH_DEMO_DATA=1`.
+- **Environment variables (Settings → Environment Variables):**
+  - `DJANGO_SECRET_KEY`: required. Use a long random value.
+  - `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`: your custom domain. For example, set `rdgcash.com` and `https://rdgcash.com`.
+  - `FX_PROVIDER` / `FX_API_KEY`: the rate feed.
+- **KYC uploads:** files are written to `/tmp`, which is temporary. Before real customers sign up, store them in a private bucket with django-storages (S3, R2 or GCS).
+- **Keeping rates fresh:** on Vercel, rates refresh on demand when a page or quote needs them (every `refresh_seconds`), so `run_fx_updater` isn't needed. If you want a fixed schedule, add a Vercel Cron that hits `/api/v1/rates/`.
+
 ## Live exchange rates
 
 - **Feed:** rates come from a provider and refresh every `refresh_seconds` (default 60 s). `run_fx_updater` keeps them fresh in the background. As a safety net, any quote also triggers a refresh if the stored rates are older than that interval.

@@ -5,3 +5,6 @@ staticfiles/
 .env
 .venv/
 private_media/
+demo_db/
+.vercel
+.env*.local

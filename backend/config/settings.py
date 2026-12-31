@@ -9,9 +9,28 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Vercel sets VERCEL=1 in builds and functions.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-change-me-in-production")
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+# Debug pages are on locally and OFF on Vercel unless DJANGO_DEBUG=1 is set explicitly.
+DEBUG = os.environ.get("DJANGO_DEBUG", "0" if ON_VERCEL else "1") == "1"
+
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+if ON_VERCEL:
+    ALLOWED_HOSTS += [".vercel.app"]
+    CSRF_TRUSTED_ORIGINS += ["https://*.vercel.app"]
+    for var in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+        if os.environ.get(var):
+            ALLOWED_HOSTS.append(os.environ[var])
+    # Vercel terminates HTTPS at its edge and forwards the original scheme.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -59,15 +78,23 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
-# For production, switch to PostgreSQL (row-level locks via select_for_update
-# are what keep concurrent transfers safe), e.g.:
-# DATABASES = {"default": {"ENGINE": "django.db.backends.postgresql", ...}}
+# Database
+# - DATABASE_URL set (e.g. Vercel Postgres / Neon / Supabase): PostgreSQL. Use this for real data.
+# - On Vercel without DATABASE_URL: a demo SQLite database in /tmp, copied at startup
+#   from the one built during deployment (see build.py). It resets on every deploy and
+#   cold start, and separate function instances do not share it, so it is for demos only.
+# - Locally: db.sqlite3 next to manage.py.
+if os.environ.get("DATABASE_URL"):
+    import dj_database_url
+
+    DATABASES = {"default": dj_database_url.parse(os.environ["DATABASE_URL"], conn_max_age=60, conn_health_checks=True)}
+elif ON_VERCEL and not os.environ.get("RDGCASH_BUILDING"):
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": "/tmp/rdgcash-demo.sqlite3"}}
+elif os.environ.get("RDGCASH_BUILDING"):
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "demo_db" / "demo.sqlite3"}}
+else:
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+DEMO_DB_TEMPLATE = BASE_DIR / "demo_db" / "demo.sqlite3"
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -93,7 +120,12 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # KYC documents are private: stored outside any public URL and served to staff
 # by accounts.views.kyc_file. In production use a private S3/GCS bucket.
-MEDIA_ROOT = BASE_DIR / "private_media"
+if os.environ.get("RDGCASH_BUILDING"):
+    MEDIA_ROOT = BASE_DIR / "demo_db" / "media"       # bundled with the demo database
+elif ON_VERCEL:
+    MEDIA_ROOT = Path("/tmp/private_media")            # writable; ephemeral (use S3 etc. for real KYC files)
+else:
+    MEDIA_ROOT = BASE_DIR / "private_media"
 MEDIA_URL = "/private-media-not-public/"
 KYC_MAX_UPLOAD_MB = 5
 KYC_ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".pdf"]
