@@ -56,6 +56,7 @@ Vercel detects `manage.py` and runs Django as a serverless function. In the Verc
   - `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`: your custom domain. For example, set `rdgcash.com` and `https://rdgcash.com`.
   - `FX_PROVIDER` / `FX_API_KEY`: the rate feed.
 - **KYC uploads:** files are written to `/tmp`, which is temporary. Before real customers sign up, store them in a private bucket with django-storages (S3, R2 or GCS).
+- **Demo credit:** in the Vercel demo (no database), each new customer gets USD 500 in their home currency once staff approve their KYC, so new accounts can send to each other. Control it with `RDGCASH_DEMO_CREDIT_USD`. It's `0` by default everywhere else; keep it at `0` for real customers.
 - **Keeping rates fresh:** on Vercel, rates refresh on demand when a page or quote needs them (every `refresh_seconds`), so `run_fx_updater` isn't needed. If you want a fixed schedule, add a Vercel Cron that hits `/api/v1/rates/`.
 
 ## Live exchange rates

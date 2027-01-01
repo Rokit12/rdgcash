@@ -28,6 +28,23 @@
     {% block content %}{% endblock %}
   </main>
 </div>
+<nav class="bottom-nav">
+  <a href="{% url 'bo_overview' %}" class="{% if u == 'bo_overview' %}active{% endif %}"><span class="ico">▦</span>Overview</a>
+  <a href="{% url 'bo_kyc' %}" class="{% if u == 'bo_kyc' or u == 'bo_kyc_detail' %}active{% endif %}"><span class="ico">✓</span>KYC</a>
+  <a href="{% url 'bo_users' %}" class="{% if u == 'bo_users' or u == 'bo_user' %}active{% endif %}"><span class="ico">◉</span>Customers</a>
+  <a href="{% url 'bo_transactions' %}" class="{% if u == 'bo_transactions' %}active{% endif %}"><span class="ico">⇄</span>Payments</a>
+  <details class="more {% if u == 'bo_fx' or u == 'bo_billers' or u == 'bo_audit' or u == 'bo_staff' %}active{% endif %}">
+    <summary><span class="ico">⋯</span>More</summary>
+    <div class="sheet" role="menu">
+      <span class="sw">Signed in as <strong>{{ request.user.get_full_name|default:request.user.username }}</strong></span>
+      <a href="{% url 'bo_fx' %}"><span class="ico">₿</span>Live FX</a>
+      <a href="{% url 'bo_billers' %}"><span class="ico">▤</span>Billers</a>
+      <a href="{% url 'bo_audit' %}"><span class="ico">☰</span>Audit log</a>
+      {% if request.user.is_superuser %}<a href="{% url 'bo_staff' %}"><span class="ico">⚿</span>Staff logins</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="out"><span class="ico">⏻</span>Log out</button></form>
+    </div>
+  </details>
+</nav>
 {% endwith %}
 <script src="{% static 'js/live-fx.js' %}" data-url="{% url 'api_rates' %}"></script>
 {% block scripts %}{% endblock %}

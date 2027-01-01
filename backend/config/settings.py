@@ -181,7 +181,11 @@ RDGCASH = {
     # Single-transaction limit, expressed in USD.
     "MAX_TRANSACTION_USD": Decimal("10000"),
     # Wallet created automatically at sign-up gets this demo top-up (dev only).
-    "SIGNUP_DEMO_CREDIT_USD": Decimal("0"),
+    # Demo money credited once when staff approve a customer's KYC, so new demo accounts can
+    # send to each other. On by default (USD 500) only for the Vercel demo without a database;
+    # set RDGCASH_DEMO_CREDIT_USD=0 to turn off, and keep it 0 for real customers.
+    "SIGNUP_DEMO_CREDIT_USD": Decimal(os.environ.get(
+        "RDGCASH_DEMO_CREDIT_USD", "500" if ON_VERCEL and not os.environ.get("DATABASE_URL") else "0")),
 }
 
 # Pages may be framed by this site only (e.g. device previews); other sites are blocked.

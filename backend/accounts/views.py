@@ -49,7 +49,10 @@ def kyc(request):
             p.save()
             messages.success(request, "Thanks! Your documents are under review. This usually takes less than a day.")
             return redirect("kyc")
-    return render(request, "accounts/kyc.html", {"form": form, "profile": profile, "editable": editable})
+    from wallet.models import Transaction
+    demo_credit = Transaction.objects.filter(receiver_wallet__user=request.user, channel="DEMO CREDIT").first()
+    return render(request, "accounts/kyc.html", {"form": form, "profile": profile, "editable": editable,
+                                                 "demo_credit": demo_credit})
 
 
 @staff_member_required

@@ -47,7 +47,19 @@
   <a href="{% url 'send' %}" class="{% if u == 'send' %}active{% endif %}"><span class="ico">↗</span>Send</a>
   <a href="{% url 'receive' %}" class="{% if u == 'receive' %}active{% endif %}"><span class="ico">↓</span>Receive</a>
   <a href="{% url 'pay' %}" class="{% if u == 'pay' %}active{% endif %}"><span class="ico">▤</span>Pay</a>
-  <a href="{% url 'transactions' %}" class="{% if u == 'transactions' %}active{% endif %}"><span class="ico">☰</span>History</a>
+  <details class="more {% if u == 'transactions' or u == 'transaction_detail' or u == 'requests' or u == 'wallets' or u == 'kyc' %}active{% endif %}">
+    <summary><span class="ico">⋯</span>More{% if pending_request_count or request.user.kyc_status != 'VERIFIED' %}<i class="dot"></i>{% endif %}</summary>
+    <div class="sheet" role="menu">
+      <span class="sw">Signed in as <strong>{{ request.user.display_name }}</strong> · {{ request.user.country }}</span>
+      <a href="{% url 'transactions' %}"><span class="ico">☰</span>History</a>
+      <a href="{% url 'requests' %}"><span class="ico">⇄</span>Requests{% if pending_request_count %}<span class="badge">{{ pending_request_count }}</span>{% endif %}</a>
+      <a href="{% url 'wallets' %}"><span class="ico">◎</span>Wallets</a>
+      <a href="{% url 'kyc' %}"><span class="ico">✓</span>Verify identity{% if request.user.kyc_status != 'VERIFIED' %}<span class="badge warn">!</span>{% endif %}</a>
+      {% if request.user.is_staff %}<a href="{% url 'bo_overview' %}"><span class="ico">▦</span>Admin dashboard</a>{% endif %}
+      <a href="{% url 'privacy' %}"><span class="ico">§</span>Privacy &amp; terms</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="out"><span class="ico">⏻</span>Sign out</button></form>
+    </div>
+  </details>
 </nav>
 {% endwith %}
 {% endblock %}

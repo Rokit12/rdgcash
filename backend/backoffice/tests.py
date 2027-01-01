@@ -175,3 +175,45 @@ class RecentActivityTests(TestCase):
         subs = [p.submitted_at for p in r.context["page"] if p.submitted_at]
         self.assertEqual(subs, sorted(subs, reverse=True))
         self.assertContains(self.client.get(reverse("bo_overview")), "Recent KYC submissions")
+
+
+@override_settings(MEDIA_ROOT=TMP)
+class DemoCreditTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_rdgcash", "--demo", stdout=open("/dev/null", "w"))
+        FXConfig.objects.update(paused=True)
+
+    def _signup(self, username, country, phone):
+        from django.test import Client
+        c = Client()
+        c.post(reverse("signup"), {"first_name": username.title(), "last_name": "Demo", "username": username,
+                                   "email": f"{username}@example.com", "phone": phone, "country": country,
+                                   "password1": "Sup3r-secret-pw", "password2": "Sup3r-secret-pw", "accept_terms": "on"})
+        KYCProfile.objects.filter(user__username=username).update(status="PENDING")
+        return User.objects.get(username=username)
+
+    def test_new_demo_accounts_can_send_to_each_other(self):
+        from wallet.services import RULES
+        with self.settings():
+            RULES["SIGNUP_DEMO_CREDIT_USD"] = Decimal("500")
+            try:
+                kofi, wanjiku = self._signup("kofi", "GH", "+233200000001"), self._signup("wanjiku", "KE", "+254700000009")
+                self.client.login(username="compliance", password="rdgcash-compliance-2026")
+                for u in (kofi, wanjiku):
+                    self.client.post(reverse("bo_kyc_detail", args=[u.kyc.pk]), {"action": "approve"})
+                kofi.refresh_from_db(); wanjiku.refresh_from_db()
+                self.assertEqual(kofi.primary_wallet.balance, Decimal("5600.00"))   # USD 500 in GHS
+                self.client.post(reverse("bo_kyc_detail", args=[kofi.kyc.pk]), {"action": "approve"})  # no double credit
+                self.assertEqual(User.objects.get(username="kofi").primary_wallet.balance, Decimal("5600.00"))
+                txn = services.transfer(kofi, wanjiku, Decimal("1000"), kofi.primary_wallet)
+                self.assertGreater(txn.amount_received, 0)
+                services.transfer(wanjiku, kofi, Decimal("5000"), User.objects.get(username="wanjiku").primary_wallet)
+            finally:
+                RULES["SIGNUP_DEMO_CREDIT_USD"] = Decimal("0")
+
+    def test_no_credit_when_disabled(self):
+        kofi = self._signup("kofi", "GH", "+233200000001")
+        self.client.login(username="compliance", password="rdgcash-compliance-2026")
+        self.client.post(reverse("bo_kyc_detail", args=[kofi.kyc.pk]), {"action": "approve"})
+        self.assertEqual(User.objects.get(username="kofi").primary_wallet.balance, Decimal("0"))

@@ -44,6 +44,9 @@ class KYCAdmin(admin.ModelAdmin):
     @admin.action(description="Approve selected (mark verified)")
     def approve(self, request, qs):
         n = qs.update(status=KYCProfile.Status.VERIFIED, reviewed_at=timezone.now(), reviewed_by=request.user, rejection_reason="")
+        from wallet.services import grant_demo_credit
+        for p in qs.select_related("user"):
+            grant_demo_credit(p.user)
         self.message_user(request, f"{n} profile(s) verified.", messages.SUCCESS)
 
     @admin.action(description="Reject selected (ask customer to resubmit)")

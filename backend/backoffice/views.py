@@ -143,6 +143,11 @@ def kyc_detail(request, pk):
             return redirect("bo_kyc_detail", pk=pk)
         p.reviewed_at, p.reviewed_by = timezone.now(), request.user
         p.save()
+        if action == "approve":
+            from wallet.services import grant_demo_credit
+            p.user.refresh_from_db()
+            if grant_demo_credit(p.user):
+                messages.info(request, f"Demo credit added to {p.user.display_name}'s wallet.")
         _log(request, f"kyc_{action}", p.user.username, p.rejection_reason)
         messages.success(request, f"{p.user.display_name} {'verified' if action == 'approve' else 'sent back for resubmission'}.")
         nxt = KYCProfile.objects.filter(status="PENDING").order_by("submitted_at").first()

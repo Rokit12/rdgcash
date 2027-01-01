@@ -8,7 +8,7 @@
   <div class="{% if profile.status == 'VERIFIED' %}done{% endif %}"><span>3</span>Verified</div>
 </div>
 {% if profile.status == 'VERIFIED' %}
-  <div class="card kyc-state ok"><div class="big-ico">✓</div><h2>You're verified</h2><p class="muted">Verified on {{ profile.reviewed_at|date:"M j, Y" }}. You can send, receive, pay and convert up to USD 10,000 per transaction.</p><a class="btn" href="{% url 'send' %}">Send money</a></div>
+  <div class="card kyc-state ok"><div class="big-ico">✓</div><h2>You're verified</h2><p class="muted">Verified on {{ profile.reviewed_at|date:"M j, Y" }}. You can send, receive, pay and convert up to USD 10,000 per transaction.</p>{% if demo_credit %}<p class="small"><strong>Demo credit:</strong> {{ demo_credit.currency_received.symbol }}{{ demo_credit.amount_received }} {{ demo_credit.currency_received_id }} was added to your wallet so you can try sending money.</p>{% endif %}<a class="btn" href="{% url 'send' %}">Send money</a></div>
 {% elif profile.status == 'PENDING' %}
   <div class="card kyc-state"><div class="big-ico">⏳</div><h2>Documents under review</h2><p class="muted">Submitted {{ profile.submitted_at|date:"M j, Y · H:i" }}. Most checks finish within 24 hours. You can already receive money and share your details.</p><a class="btn ghost" href="{% url 'receive' %}">Receive money</a></div>
 {% else %}

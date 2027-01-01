@@ -93,7 +93,7 @@ input:focus,select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0
 .bnav{display:none}
 @media(max-width:860px){.shell{grid-template-columns:1fr}.side{display:none}main{padding:18px 16px 96px}
 .bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navy-800);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10}
-.bnav button{all:unset;color:#c9d6f2;font-size:.72rem;display:flex;flex-direction:column;align-items:center;min-width:56px;min-height:44px;justify-content:center;cursor:pointer}
+.bnav button{all:unset;position:relative;color:#c9d6f2;font-size:.72rem;display:flex;flex-direction:column;align-items:center;min-width:56px;min-height:44px;justify-content:center;cursor:pointer}
 .bnav button.on{color:var(--green)}.bnav .ico{font-size:1.2rem}
 .login{grid-template-columns:1fr}.regions{grid-template-columns:1fr}}
 
@@ -170,6 +170,15 @@ svg.spark{width:120px;height:28px;display:block}
 .tick.up{background:var(--green-100)}.tick.dn{background:var(--red-100)}.chg.up{color:var(--green-600)}.chg.dn{color:var(--red)}
 .sim{background:light-dark(#fff4e0,#3a2a0c);color:#b7791f;border-radius:99px;font-size:.72rem;font-weight:700;padding:2px 8px}
 @media(prefers-reduced-motion:reduce){.ldot{animation:none}.tick{transition:none}}
+.sheet-bg{position:fixed;inset:0;background:rgba(6,20,51,.45);z-index:30}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--card);border-radius:20px 20px 0 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+.sheet .grab{width:40px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.sheet button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:13px 10px;border-radius:12px;font-weight:600;min-height:48px;cursor:pointer;color:var(--ink)}
+.sheet button:hover,.sheet button:focus-visible{background:var(--chipbg)}.sheet .ico{width:22px;text-align:center;color:var(--link)}.sheet .out{color:var(--red)}.sheet .out .ico{color:var(--red)}
+.sheet .sw{display:block;padding:6px 10px 10px;font-size:.85rem;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:6px}
+.staffg{display:grid;gap:18px;grid-template-columns:minmax(0,1.6fr) minmax(min(300px,100%),1fr)}
+@media(max-width:1000px){.staffg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.ticker{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -181,7 +190,7 @@ const CUR={USD:["US Dollar","$",2,1],CAD:["Canadian Dollar","C$",2,1.39],MXN:["M
 const CTRY={US:["United States","AMERICA","USD"],CA:["Canada","AMERICA","CAD"],MX:["Mexico","AMERICA","MXN"],BR:["Brazil","AMERICA","BRL"],CN:["China","ASIA","CNY"],IN:["India","ASIA","INR"],JP:["Japan","ASIA","JPY"],SG:["Singapore","ASIA","SGD"],PH:["Philippines","ASIA","PHP"],AE:["United Arab Emirates","ASIA","AED"],NG:["Nigeria","AFRICA","NGN"],KE:["Kenya","AFRICA","KES"],GH:["Ghana","AFRICA","GHS"],ZA:["South Africa","AFRICA","ZAR"],SN:["Senegal","AFRICA","XOF"],CI:["Côte d'Ivoire","AFRICA","XOF"],UG:["Uganda","AFRICA","UGX"]};
 const CATS={ELECTRICITY:"Electricity",WATER:"Water",AIRTIME:"Airtime & data",INTERNET:"Internet",TV:"TV",SCHOOL:"School fees",SUPPLIER:"Supplier / trade",SHOP:"Shop / goods"};
 const BILLERS=[["US","Metro Power & Light","ELECTRICITY","Account number"],["US","Liberty Mobile","AIRTIME","Phone number"],["US","Hudson Wholesale Supply","SUPPLIER","Invoice number"],["CA","Maple Hydro","ELECTRICITY","Account number"],["MX","Agua Central MX","WATER","Contract number"],["BR","Rio Fibra Internet","INTERNET","Customer ID"],["CN","Guangzhou Textile Trading Co.","SUPPLIER","Order / invoice number"],["CN","Shenzhen Electronics Market","SUPPLIER","Order / invoice number"],["CN","Yiwu General Goods Export","SUPPLIER","Order / invoice number"],["IN","Bharat Telecom","AIRTIME","Mobile number"],["IN","Mumbai Power Grid","ELECTRICITY","Consumer number"],["SG","Lion City Logistics","SUPPLIER","Shipment reference"],["PH","Manila Water Co.","WATER","Account number"],["AE","Dubai Auto Parts FZE","SUPPLIER","Invoice number"],["NG","Lagos Electricity Distribution","ELECTRICITY","Meter number"],["NG","NaijaNet Data","AIRTIME","Phone number"],["NG","Unity Secondary School","SCHOOL","Student ID"],["KE","Kenya Power Tokens","ELECTRICITY","Meter number"],["KE","Nairobi City Water","WATER","Account number"],["KE","Savannah TV","TV","Smartcard number"],["GH","Accra Power","ELECTRICITY","Meter number"],["ZA","Jozi Fibre","INTERNET","Account number"],["SN","Dakar Marché Central","SHOP","Order number"],["UG","Kampala Water","WATER","Account number"]].map((b,i)=>({id:i+1,country:b[0],name:b[1],cat:b[2],label:b[3],user:"biller"+(i+1)}));
-const FEE={xb:1.5,fx:0.5,dom:0},LIMIT=10000;
+const FEE={xb:1.5,fx:0.5,dom:0},LIMIT=10000,DEMO_CREDIT=500;
 const U={};
 [["john","John Carter","US","+12025550101",2540],["mei","Mei Chen","CN","+8613800000001",18000],["amina","Amina Odhiambo","KE","+254712000001",150000],["chidi","Chidi Okafor","NG","+2348030000001",2500000],["priya","Priya Sharma","IN","+919800000001",120000]]
  .forEach(([u,n,c,p,b],i)=>U[u]={u,name:n,country:c,phone:p,email:u+"@demo.rdgcash.local",wallets:{[CTRY[c][2]]:b},home:CTRY[c][2],kyc:"VERIFIED",pw:"rdgcash-demo-2026",joined:Date.now()-(40+i*9)*864e5,ki:{sub:Date.now()-(40+i*9)*864e5+36e5,rev:Date.now()-(40+i*9)*864e5+8*36e5,by:"compliance",id:"Passport"}});
@@ -219,9 +228,9 @@ Object.keys(U).filter(u=>!U[u].biller).forEach(u=>{const c=U[u].home,b=U[u].wall
 REQ.push({id:1,from:"amina",to:"john",amt:6460,cur:"KES",note:"Stock for the shop",status:"PENDING",at:Date.now()-1800000});
 transfer("mei","chidi",500,"CNY","TRANSFER",{note:"Fabric samples"});TX[0].at-=900000;
 const KIND={TRANSFER:"Transfer",BILL:"Bill payment",MERCHANT:"Supplier payment",REQUEST:"Payment request",DEPOSIT:"Add money",WITHDRAWAL:"Withdrawal",CONVERT:"Conversion"};
-let me=null,view="home",flash="",ctx={};
+let me=null,view="home",flash="",ctx={},sheet=false;
 const app=document.getElementById("app");
-function go(v,c={}){view=v;ctx=c;window.scrollTo(0,0);render()}
+function go(v,c={}){view=v;ctx=c;sheet=false;window.scrollTo(0,0);render()}
 function view_(t){const out=t.from===me,inn=t.to===me;
  if(t.kind==="CONVERT")return{d:"convert",who:`${t.cs} → ${t.cr}`,amt:-(t.sent+t.fee),c:t.cs};
  if(out)return{d:"out",who:t.biller?BILLERS[t.biller-1].name:t.to?U[t.to].name:"Withdrawal to "+t.channel,amt:-(t.sent+t.fee),c:t.cs};
@@ -235,7 +244,10 @@ function shell(body){const on=v=>view===v||(view==="biller"&&v==="pay")||(view==
  return`<div class="shell"><aside class="side"><div class="brand"><span class="mark">R</span><span>RDG<b>CASH</b></span></div><nav class="nav">${NAV.map(([v,i,l])=>`<button data-go="${v}" class="${on(v)?"on":""}"><span class="ico">${i}</span>${l}${v==="requests"&&pend()?`<span class="badge">${pend()}</span>`:""}${v==="kyc"&&U[me].kyc!=="VERIFIED"?`<span class="badge w">!</span>`:""}</button>`).join("")}</nav>
  <div class="foot">Signed in as <strong>${esc(U[me].name)}</strong><br>${cname(U[me].country)}<br><div style="margin-top:6px"><a data-pub="privacy" style="color:#c9d6f2">Privacy</a> · <a data-pub="terms" style="color:#c9d6f2">Terms</a> · <a data-pub="about" style="color:#c9d6f2">About</a></div><button class="btn sm ghost" data-logout style="color:#fff;border-color:rgba(255,255,255,.25);margin-top:8px">Sign out</button></div></aside>
  <main>${flash?`<div class="flash">${esc(flash)}</div>`:""}${U[me].kyc!=="VERIFIED"&&view!=="kyc"?`<div class="kb">${U[me].kyc==="PENDING"?"<span>Your identity documents are <strong>under review</strong>. You can receive money now; sending and paying unlock once you're verified.</span>":`<span><strong>Verify your identity</strong> to start sending, paying and adding money. It takes about 3 minutes.</span><button class="btn sm" data-go="kyc">Verify now</button>`}</div>`:""}${body}</main></div>
- <nav class="bnav">${NAV.filter(n=>!["requests","wallets","kyc"].includes(n[0])).map(([v,i,l])=>`<button data-go="${v}" class="${on(v)?"on":""}"><span class="ico">${i}</span>${l}</button>`).join("")}</nav>`}
+ <nav class="bnav">${NAV.filter(n=>["home","send","receive","pay"].includes(n[0])).map(([v,i,l])=>`<button data-go="${v}" class="${on(v)?"on":""}"><span class="ico">${i}</span>${l}</button>`).join("")}<button data-more class="${["history","requests","wallets","kyc","receipt"].includes(view)?"on":""}"><span class="ico">⋯</span>More${pend()||U[me].kyc!=="VERIFIED"?'<span class="badge" style="margin:0;position:absolute;transform:translate(14px,-14px)">!</span>':""}</button></nav>
+ ${sheet?`<div class="sheet-bg" data-more></div><div class="sheet" role="dialog" aria-label="More"><div class="grab"></div><span class="sw">Signed in as <strong>${esc(U[me].name)}</strong> · ${cname(U[me].country)}</span>
+ ${NAV.filter(n=>["history","requests","wallets","kyc"].includes(n[0])).map(([v,i,l])=>`<button data-go="${v}"><span class="ico">${i}</span>${l}${v==="requests"&&pend()?` <span class="badge">${pend()}</span>`:""}${v==="kyc"&&U[me].kyc!=="VERIFIED"?' <span class="badge w">!</span>':""}</button>`).join("")}
+ <button data-pub="privacy"><span class="ico">§</span>Privacy &amp; terms</button><button data-logout class="out"><span class="ico">⏻</span>Sign out</button></div>`:""}`}
 const P={};
 P.home=()=>{const h=U[me].home;let tot=0;for(const[c,b]of Object.entries(U[me].wallets))tot+=b*rate(c,h);const inc=REQ.filter(r=>r.to===me&&r.status==="PENDING");
  return`<h1>Hello, ${esc(U[me].name.split(" ")[0])}</h1><div class="muted" style="margin-bottom:20px">${cname(U[me].country)} · ${region(me)[0]+region(me).slice(1).toLowerCase()}</div><div class="stackv">
@@ -290,7 +302,7 @@ P.kyc=()=>{const k=U[me].kyc,st=(a,b)=>k===a?"now":b.includes(k)?"done":"";
  const steps=`<div class="ks"><div class="${k==="UNVERIFIED"||k==="REJECTED"?"now":"done"}"><span>1</span>Details &amp; documents</div><div class="${k==="PENDING"?"now":k==="VERIFIED"?"done":""}"><span>2</span>Review</div><div class="${k==="VERIFIED"?"done":""}"><span>3</span>Verified</div></div>`;
  const head=`<h1>Verify your identity</h1><p class="muted">Required by law to keep RDGCASH safe from fraud and money laundering. Your documents are stored privately and only seen by our compliance team. <a data-pub="aml">Why we ask</a></p>${steps}`;
  const rj=k==="REJECTED"&&U[me].ki?.reason?`<div class="err"><strong>Your verification needs attention:</strong> ${esc(U[me].ki.reason)} Please submit your details again.</div>`:"";
- if(k==="VERIFIED")return head+`<div class="card kstate ok"><div class="bi">✓</div><h2>You're verified</h2><p class="muted">You can send, receive, pay and convert up to USD 10,000 per transaction.</p><button class="btn" data-go="send">Send money</button></div>`;
+ if(k==="VERIFIED")return head+`<div class="card kstate ok"><div class="bi">✓</div><h2>You're verified</h2><p class="muted">You can send, receive, pay and convert up to USD 10,000 per transaction.</p>${U[me].credited?`<p class="small"><strong>Demo credit:</strong> ${CUR[U[me].home][1]}${fmt(U[me].credited,U[me].home)} (USD ${DEMO_CREDIT}) was added to your wallet so you can try sending money.</p>`:""}<button class="btn" data-go="send">Send money</button></div>`;
  if(k==="PENDING")return head+`<div class="card kstate"><div class="bi">⏳</div><h2>Documents under review</h2><p class="muted">Most checks finish within 24 hours. You can already receive money and share your details.</p><p class="small muted">Our compliance team will approve your account, or tell you what to fix. You'll see the result here.</p></div>`;
  const f=(id,l,inp)=>`<div class="field"><label for="${id}">${l}</label>${inp}</div>`,I=(id,t="text",x="")=>`<input id="${id}" name="${id}" type="${t}" ${x}>`;
  return head+rj+`<form id="f-kyc" class="card" style="max-width:860px">${ctx.err?`<div class="err">${esc(ctx.err)}</div>`:""}<h2>Personal details</h2><div class="grid g2">
@@ -384,6 +396,8 @@ app.addEventListener("click",e=>{const el=e.target.closest("[data-pub],[data-for
   else{const t=transfer(me,ctx.to,ctx.qt.amt,ctx.qt.src,"TRANSFER",{note:ctx.n,lockRate:lr});done(`Sent! ${U[ctx.to].name} received ${CUR[t.cr][1]}${fmt(t.recv,t.cr)} ${t.cr}.`,t)}}catch(err){go(ctx.biller?"biller":"send",{...ctx,err})}}
  else if(d.payreq){const r=REQ.find(x=>x.id==d.payreq),w=document.getElementById("rw"+r.id).value;try{const t=transfer(me,r.from,toSend(r.amt,w,r.cur),w,"REQUEST",{note:r.note});r.status="PAID";done(`Paid ${U[r.from].name}. Reference ${t.ref}.`,t)}catch(err){go("requests",{err})}}
  else if(d.close){const r=REQ.find(x=>x.id==d.close);r.status=r.to===me?"DECLINED":"CANCELLED";flash="Request "+r.status.toLowerCase()+".";go(view)}});
+app.addEventListener("click",e=>{if(e.target.closest("[data-more]")){sheet=!sheet;render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet){sheet=false;render()}});
 app.addEventListener("input",e=>{if(e.target.closest("#f-send"))live()});
 app.addEventListener("change",e=>{const u=e.target.dataset&&e.target.dataset.srole;if(!u||!staff||!can())return;const r=e.target.value;
  if(u===staff&&r!=="ADMIN"){flash="";go("bo-staff",{err:"You can't remove your own administrator access."});return}
@@ -470,7 +484,9 @@ function boShell(title,body){const pk=custs().filter(x=>x.kyc==="PENDING").lengt
  return`<div class="shell"><aside class="side" style="background:var(--navy-900)"><div class="brand">${BR}</div><div class="bol">ADMIN</div><nav class="nav">${BON.filter(([v])=>v!=="bo-staff"||can()).map(([v,i,l])=>`<button data-bo="${v}" class="${on(v)?"on":""}"><span class="ico">${i}</span>${l}${v==="bo-kyc"&&pk?`<span class="badge w">${pk}</span>`:""}</button>`).join("")}</nav>
  <div class="foot">Signed in as <strong>${esc(STAFF[staff].name)}</strong><br>${STAFF[staff].role}<br><button class="btn sm ghost" data-staffout style="color:#fff;border-color:rgba(255,255,255,.25);margin-top:8px">Log out</button></div></aside>
  <main style="max-width:1280px"><div class="bot"><h1 style="margin:0">${title}</h1><span class="small muted" data-fx-status>${statusHtml()}</span></div>${flash?`<div class="flash">${esc(flash)}</div>`:""}${ctx.err?`<div class="err">${esc(ctx.err)}</div>`:""}${body}</main></div>
- <nav class="bnav">${BON.slice(0,5).map(([v,i,l])=>`<button data-bo="${v}" class="${on(v)?"on":""}"><span class="ico">${i}</span>${l.split(" ")[0]}</button>`).join("")}</nav>`}
+ <nav class="bnav">${BON.slice(0,4).map(([v,i,l])=>`<button data-bo="${v}" class="${on(v)?"on":""}"><span class="ico">${i}</span>${l.split(" ")[0]}</button>`).join("")}<button data-more class="${["bo-fx","bo-billers","bo-audit","bo-staff"].includes(view)?"on":""}"><span class="ico">⋯</span>More</button></nav>
+ ${sheet?`<div class="sheet-bg" data-more></div><div class="sheet" role="dialog" aria-label="More"><div class="grab"></div><span class="sw">Signed in as <strong>${esc(STAFF[staff].name)}</strong> · ${STAFF[staff].role}</span>
+ ${BON.slice(4).filter(([v])=>v!=="bo-staff"||can()).map(([v,i,l])=>`<button data-bo="${v}"><span class="ico">${i}</span>${l}</button>`).join("")}<button data-staffout class="out"><span class="ico">⏻</span>Log out</button></div>`:""}`}
 const kpi=(k,v,s,x="")=>`<div class="kpi ${x}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 const bar=(l,v,max,extra="")=>`<div class="brow"><div class="bl">${l}</div><div class="bt"><div class="bf" style="width:${max?Math.max(2,v/max*100):0}%"></div></div><div class="bv">${usd0(v)}${extra}</div></div>`;
 function txTable(list){return`<div class="scroll"><table class="data"><thead><tr><th>Reference</th><th>When</th><th>Type</th><th>From</th><th>To</th><th class="r">Sent</th><th class="r">Received</th><th class="r">USD</th><th class="r">Fee</th></tr></thead><tbody>${list.map(t=>`<tr><td><code>${t.ref}</code></td><td class="nw">${new Date(t.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</td><td>${KIND[t.kind]}${t.xb?' <span class="tag xb">XB</span>':""}</td>
@@ -539,7 +555,7 @@ BO["bo-audit"]=()=>boShell("Audit log",`<div class="card"><div class="scroll"><t
 const SR={ADMIN:"Administrator",COMPLIANCE:"Compliance",VIEWER:"Viewer"},srole=s=>s.all?"ADMIN":s.role==="Viewer"?"VIEWER":"COMPLIANCE";
 const genPw=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_!@#%",r=crypto.getRandomValues(new Uint32Array(16));let p;do{p=[...r].map(x=>a[x%a.length]).join("");crypto.getRandomValues(r)}while(!(/\d/.test(p)&&/[A-Z]/.test(p)&&/[a-z]/.test(p)));return p};
 BO["bo-staff"]=()=>{if(!can())return boShell("Staff logins",'<div class="err">Only administrators can manage staff logins.</div>');const f=ctx.f||{};
- return boShell("Staff logins",`<div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(min(300px,100%),1fr)"><div class="card"><div class="ch"><h2>Who can sign in to the dashboard</h2><span class="small muted">${Object.keys(STAFF).length} logins</span></div>
+ return boShell("Staff logins",`<div class="staffg"><div class="card"><div class="ch"><h2>Who can sign in to the dashboard</h2><span class="small muted">${Object.keys(STAFF).length} logins</span></div>
  <div class="scroll"><table class="data"><thead><tr><th>Login</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>${Object.entries(STAFF).map(([u,s])=>`<tr><td><strong>${esc(u)}</strong>${u===staff?' <span class="tag">you</span>':""}<br><span class="small muted">${esc(s.name)} · ${esc(s.email||"")}</span></td>
  <td><select data-srole="${esc(u)}" aria-label="Role for ${esc(u)}" style="width:auto;min-height:38px;padding:6px 10px">${Object.entries(SR).map(([k,v])=>`<option value="${k}" ${srole(s)===k?"selected":""}>${v}</option>`).join("")}</select></td>
  <td>${s.off?'<span class="tag DECLINED">Deactivated</span>':'<span class="tag ok">Active</span>'}</td><td class="r"><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="btn sm ghost" data-sreset="${esc(u)}">Reset password</button>${u===staff?"":s.off?`<button class="btn sm" data-son="${esc(u)}">Reactivate</button>`:`<button class="btn sm ghost" style="color:var(--red)" data-soff="${esc(u)}">Deactivate</button>`}</div></td></tr>`).join("")}</tbody></table></div>
@@ -557,7 +573,8 @@ app.addEventListener("click",e=>{const el=e.target.closest("[data-bo-join],[data
  if(d.boJoin)go("bo-users",{j:+d.boJoin});else if(d.join!==undefined)go("bo-users",{...ctx,j:+d.join});else if(d.bo)go(d.bo);else if(d.kst!==undefined)go("bo-kyc",{st:d.kst});else if(d.kyco)go("bo-kycd",{u:d.kyco});else if(d.user)go("bo-user",{u:d.user});
  else if((d.kyca||"freeze"in d||"unfreeze"in d)&&STAFF[staff].role==="Viewer"){go(view,{...ctx,err:"Your role is view-only."})}
  else if(d.kyca){const x=U[ctx.u],r=document.getElementById("kr").value.trim();if(d.kyca==="reject"&&!r){go("bo-kycd",{...ctx,err:"Give the customer a reason so they know what to fix."});return}
-  x.kyc=d.kyca==="approve"?"VERIFIED":"REJECTED";x.ki=x.ki||{};x.ki.reason=r;x.ki.rev=Date.now();x.ki.by=staff;audit("kyc_"+d.kyca,x.u,r);flash=`${x.name} ${d.kyca==="approve"?"verified":"sent back for resubmission"}.`;
+  x.kyc=d.kyca==="approve"?"VERIFIED":"REJECTED";x.ki=x.ki||{};x.ki.reason=r;x.ki.rev=Date.now();x.ki.by=staff;
+  if(d.kyca==="approve"&&x.pw&&!x.credited){x.credited=q(DEMO_CREDIT*CUR[x.home][3],x.home);deposit(x.u,x.home,x.credited,"Demo credit")}audit("kyc_"+d.kyca,x.u,r);flash=`${x.name} ${d.kyca==="approve"?"verified":"sent back for resubmission"}.`;
   const nx=custs().find(y=>y.kyc==="PENDING");nx?go("bo-kycd",{u:nx.u}):go("bo-kyc")}
  else if("freeze"in d){const x=U[ctx.u];x.frozen=document.getElementById("frz").value.trim()||"Under review";audit("freeze",x.u,x.frozen);flash=`${x.name}'s account is frozen.`;go("bo-user",ctx)}
  else if("unfreeze"in d){const x=U[ctx.u];delete x.frozen;audit("unfreeze",x.u);flash=`${x.name}'s account is active again.`;go("bo-user",ctx)}

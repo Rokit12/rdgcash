@@ -396,3 +396,14 @@ def close_request(user, req: PaymentRequest):
         raise PaymentError("Not allowed.")
     req.save(update_fields=["status", "updated_at"])
     return req
+
+
+def grant_demo_credit(user):
+    """Credit the demo amount once (see RDGCASH['SIGNUP_DEMO_CREDIT_USD']). Returns the transaction or None."""
+    usd = RULES.get("SIGNUP_DEMO_CREDIT_USD") or Decimal("0")
+    if usd <= 0 or not user.is_verified:
+        return None
+    wallet = receiving_wallet(user)
+    if Transaction.objects.filter(receiver_wallet__user=user, channel="DEMO CREDIT").exists():
+        return None
+    return deposit(user, wallet, wallet.currency.quantize(usd * wallet.currency.usd_rate), "DEMO CREDIT")
