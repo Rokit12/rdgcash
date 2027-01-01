@@ -1,0 +1,6 @@
+{# App store buttons. Links come from RDGCASH_APP_STORE_URL / RDGCASH_PLAY_STORE_URL. #}
+<div class="stores">
+  <a class="store" href="{{ COMPANY.app_store_url|default:'#apps' }}"{% if COMPANY.app_store_url %} target="_blank" rel="noopener"{% endif %}><span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="18.3" r="1.1" fill="currentColor"/></svg></span><span><small>Download on the</small><b>App Store</b></span></a>
+  <a class="store" href="{{ COMPANY.play_store_url|default:'#apps' }}"{% if COMPANY.play_store_url %} target="_blank" rel="noopener"{% endif %}><span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 3.5v17l14-8.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 3.5l8.5 11.5M6 20.5l8.5-11.5" stroke="currentColor" stroke-width="1.4" opacity=".55"/></svg></span><span><small>GET IT ON</small><b>Google Play</b></span></a>
+</div>
+{% if note and not COMPANY.app_store_url and not COMPANY.play_store_url %}<p class="store-note" id="apps">Mobile apps coming soon. Use RDGCASH in your browser today.</p>{% endif %}

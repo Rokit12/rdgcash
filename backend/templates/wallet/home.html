@@ -7,16 +7,20 @@
       <h1>Send, receive and pay across <span>America</span>, <span>Asia</span> and <span>Africa</span></h1>
       <p class="lead">One account for families, traders and businesses. Send money home, pay suppliers in China, or settle bills in Nairobi, with the fee and exchange rate shown before you confirm.</p>
       <div class="cta"><a class="btn" href="{% url 'signup' %}">Open a free account</a><a class="btn ghost-light" href="{% url 'login' %}">Sign in</a></div>
+      {% include "_store_badges.html" with note=1 %}
       <div class="features"><span>Secure transactions</span><span>Fast payments</span><span>Mobile &amp; online</span><span>Financial inclusion</span></div>
     </div>
-    <div class="mock">
-      <div class="mock-phone">
-        <div class="mock-top"><span class="mark">R</span><span>RDG<b>CASH</b></span></div>
-        <div class="mock-bal"><small>Total balance</small><strong>$2,540.00</strong>
-          <div class="mock-acts"><i>↗</i><i>↓</i><i>▤</i><i>⋯</i></div></div>
-        <div class="mock-row"><span>Received from John</span><b class="green">+$120.00</b></div>
-        <div class="mock-row"><span>Paid for electricity</span><b>−$45.00</b></div>
-        <div class="mock-row"><span>Sent to Sarah</span><b>−$200.00</b></div>
+    <div>
+      <div class="calc" data-calc data-url="{% url 'api_rates' %}" data-xb="{{ calc.xb_fee }}" data-dom="{{ calc.dom_fee }}" data-limit="{{ calc.limit_usd }}">
+        <div class="ch"><h3>Rates calculator</h3><span class="live">Live rate</span></div>
+        <label for="c-amt">You send</label>
+        <div class="crow"><select id="c-src" aria-label="Currency you send">{% for c in calc.currencies %}<option value="{{ c.code }}" data-rate="{{ c.rate }}" data-dp="{{ c.decimals }}"{% if c.code == calc.src %} selected{% endif %}>{{ c.flag }} {{ c.code }}</option>{% endfor %}</select><input id="c-amt" inputmode="decimal" autocomplete="off" aria-label="Amount you send" value="1000"></div>
+        <div class="cmid"><button type="button" class="cswap" id="c-swap" title="Swap currencies"><b>⇅</b><span id="c-rate">&nbsp;</span></button></div>
+        <label for="c-recv">They receive</label>
+        <div class="crow"><select id="c-dst" aria-label="Currency they receive">{% for c in calc.currencies %}<option value="{{ c.code }}" data-rate="{{ c.rate }}" data-dp="{{ c.decimals }}"{% if c.code == calc.dst %} selected{% endif %}>{{ c.flag }} {{ c.code }}</option>{% endfor %}</select><input id="c-recv" inputmode="decimal" autocomplete="off" aria-label="Amount they receive"></div>
+        <div class="cfee" id="c-fee"></div>
+        <a class="btn cgo" href="{% if user.is_authenticated %}{% url 'send' %}{% else %}{% url 'signup' %}{% endif %}">Send money now</a>
+        <p class="cnote">Exchange rate updates every few seconds. When you send, your rate is locked for a short time so you get exactly the amount shown.</p>
       </div>
     </div>
   </div>
@@ -54,3 +58,4 @@
   <a class="btn" href="{% url 'signup' %}">Get started</a>
 </div></section>
 {% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/calc.js' %}"></script>{% endblock %}

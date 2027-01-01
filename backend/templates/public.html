@@ -15,7 +15,8 @@
 <footer class="pub-foot">
   <div class="pub-wrap foot-grid">
     <div><a class="brand" href="{% url 'home' %}"><span class="mark">R</span><span>RDG<b>CASH</b></span></a>
-      <p>Fast · Secure · Global.<br>Connecting markets. Empowering people.</p></div>
+      <p>Fast · Secure · Global.<br>Connecting markets. Empowering people.</p>
+      {% include "_store_badges.html" %}</div>
     <div><h4>Product</h4><a href="{% url 'home' %}#how">How it works</a><a href="{% url 'home' %}#fees">Fees</a><a href="{% url 'signup' %}">Open account</a><a href="{% url 'login' %}">Sign in</a></div>
     <div><h4>Company</h4><a href="{% url 'about' %}">About us</a><a href="{% url 'about' %}#contact">Contact</a></div>
     <div><h4>Legal</h4><a href="{% url 'terms' %}">Terms of Service</a><a href="{% url 'privacy' %}">Privacy Policy</a><a href="{% url 'aml_policy' %}">AML &amp; KYC Policy</a><a href="{% url 'cookies' %}">Cookie Policy</a></div>

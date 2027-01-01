@@ -14,8 +14,38 @@ from .models import Biller, Country, Currency, PaymentRequest, Region, Transacti
 from .services import PaymentError
 
 
+CALC_FLAGS = {"USD": "US", "CAD": "CA", "MXN": "MX", "BRL": "BR", "CNY": "CN", "INR": "IN", "JPY": "JP",
+              "SGD": "SG", "AED": "AE", "KES": "KE", "NGN": "NG", "GHS": "GH", "ZAR": "ZA", "XOF": "SN",
+              "UGX": "UG", "TZS": "TZ", "RWF": "RW", "EGP": "EG", "MAD": "MA", "ETB": "ET", "GBP": "GB",
+              "EUR": "EU", "XAF": "CM", "PHP": "PH", "PKR": "PK"}
+
+
+def _flag(code):
+    cc = CALC_FLAGS.get(code)
+    return "".join(chr(127397 + ord(ch)) for ch in cc) if cc else ""
+
+
 def home(request):
-    return render(request, "wallet/home.html")
+    from django.conf import settings
+    from . import fx
+    try:
+        fx.ensure_fresh()
+    except Exception:  # the calculator still works from the last saved rates
+        pass
+    rules = settings.RDGCASH
+    currencies = [{"code": c.code, "name": c.name, "decimals": c.decimals, "rate": str(c.usd_rate), "flag": _flag(c.code)}
+                  for c in Currency.objects.order_by("code")]
+    codes = [c["code"] for c in currencies]
+    return render(request, "wallet/home.html", {
+        "calc": {
+            "currencies": currencies,
+            "src": "USD" if "USD" in codes else (codes[0] if codes else ""),
+            "dst": next((c for c in ("NGN", "KES", "GHS") if c in codes), codes[-1] if codes else ""),
+            "xb_fee": str(rules["CROSS_BORDER_FEE_PERCENT"]),
+            "dom_fee": str(rules["DOMESTIC_FEE_PERCENT"]),
+            "limit_usd": str(rules.get("MAX_TRANSACTION_USD", rules.get("TRANSACTION_LIMIT_USD", "10000"))),
+        },
+    })
 
 
 def _user_transactions(user):

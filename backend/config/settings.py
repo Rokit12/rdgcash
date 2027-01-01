@@ -172,6 +172,9 @@ COMPANY = {
     "privacy_email": os.environ.get("RDGCASH_PRIVACY_EMAIL", "privacy@rdgcash.example"),
     "address": os.environ.get("RDGCASH_ADDRESS", "Registered office address to be confirmed"),
     "policies_updated": "24 November 2026",
+    # Store listings: leave empty until the apps are published ("coming soon" is shown).
+    "app_store_url": os.environ.get("RDGCASH_APP_STORE_URL", ""),
+    "play_store_url": os.environ.get("RDGCASH_PLAY_STORE_URL", ""),
     "legal_reviewed": os.environ.get("RDGCASH_LEGAL_REVIEWED", "0") == "1",
 }
 
