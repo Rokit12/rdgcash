@@ -148,3 +148,30 @@ class StaffLoginTests(TestCase):
             call_command("seed_rdgcash", "--demo", stdout=StringIO())
         self.assertTrue(self.client.login(username="owner", password="Vq8-lake-Orbit-52"))
         self.assertFalse(User.objects.get(username="admin").is_active)  # public demo logins switched off
+
+
+@override_settings(MEDIA_ROOT=TMP)
+class RecentActivityTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_rdgcash", "--demo", "--history", stdout=open("/dev/null", "w"))
+        FXConfig.objects.update(paused=True)
+
+    def test_new_signup_shows_everywhere(self):
+        self.client.post(reverse("signup"), {
+            "first_name": "Kofi", "last_name": "Mensah", "username": "kofi", "email": "kofi@example.com",
+            "phone": "+233200000001", "country": "GH", "password1": "Sup3r-secret-pw", "password2": "Sup3r-secret-pw",
+            "accept_terms": "on"})
+        self.client.logout()
+        self.client.login(username="compliance", password="rdgcash-compliance-2026")
+        r = self.client.get(reverse("bo_overview"))
+        self.assertEqual(r.context["recent_signups"][0].username, "kofi")
+        self.assertContains(r, "Recent registrations")
+        self.assertGreaterEqual(r.context["signups_today"], 1)
+        r = self.client.get(reverse("bo_users") + "?joined=1")
+        self.assertIn("kofi", [u.username for u in r.context["page"]])
+        self.assertNotIn("marcus.reed", [u.username for u in r.context["page"]])  # joined days ago
+        r = self.client.get(reverse("bo_kyc") + "?status=")
+        subs = [p.submitted_at for p in r.context["page"] if p.submitted_at]
+        self.assertEqual(subs, sorted(subs, reverse=True))
+        self.assertContains(self.client.get(reverse("bo_overview")), "Recent KYC submissions")

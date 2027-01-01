@@ -3,15 +3,15 @@
 {% block content %}
 <div class="pills">
   {% for k, v in statuses %}<a class="pill {% if status == k %}active{% endif %}" href="?status={{ k }}">{{ v }} <span class="cnt">{% for kk, n in counts.items %}{% if kk == k %}{{ n }}{% endif %}{% endfor %}</span></a>{% endfor %}
-  <a class="pill {% if not status %}active{% endif %}" href="?status=">All</a>
+  <a class="pill {% if not status %}active{% endif %}" href="?status=">All, newest first</a>
 </div>
 <div class="card"><div class="scroll"><table class="data">
-<thead><tr><th>Customer</th><th>Country</th><th>ID</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+<thead><tr><th>Customer</th><th>Country</th><th>ID</th><th>Registered</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
 <tbody>{% for p in page %}<tr>
   <td><strong>{{ p.legal_name|default:p.user.display_name }}</strong><br><span class="small muted">@{{ p.user.username }} · {{ p.user.email }}</span></td>
   <td class="nw">{{ p.user.country }}</td><td>{{ p.get_id_type_display|default:"—" }}<br><span class="small muted">{{ p.id_number }}</span></td>
-  <td class="nw">{{ p.submitted_at|naturaltime|default:"—" }}</td><td><span class="tag k{{ p.status }}">{{ p.get_status_display }}</span></td>
+  <td class="nw small">{{ p.user.date_joined|naturaltime }}</td><td class="nw small">{{ p.submitted_at|naturaltime|default:"—" }}</td><td><span class="tag k{{ p.status }}">{{ p.get_status_display }}</span>{% if p.reviewed_by %}<br><span class="small muted">by {{ p.reviewed_by.username }}{% if p.reviewed_at %} · {{ p.reviewed_at|naturaltime }}{% endif %}</span>{% endif %}</td>
   <td class="r"><a class="btn sm {% if p.status != 'PENDING' %}ghost{% endif %}" href="{% url 'bo_kyc_detail' p.pk %}">{% if p.status == 'PENDING' %}Review{% else %}Open{% endif %}</a></td>
-</tr>{% empty %}<tr><td colspan="6" class="muted" style="padding:28px">Nothing here. {% if status == 'PENDING' %}The queue is clear. ✓{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+</tr>{% empty %}<tr><td colspan="7" class="muted" style="padding:28px">Nothing here. {% if status == 'PENDING' %}The queue is clear. ✓{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
 {% include "backoffice/_pager.html" %}
 {% endblock %}

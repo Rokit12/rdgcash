@@ -100,6 +100,10 @@ def overview(request):
         },
         "chart_daily": chart_daily, "chart_kinds": chart_kinds, "corridors": corridors[:6],
         "recent": tx.select_related("sender_wallet__user", "receiver_wallet__user", "biller")[:8],
+        "recent_signups": customers.select_related("country", "kyc").order_by("-date_joined")[:8],
+        "recent_kyc": KYCProfile.objects.exclude(submitted_at=None).select_related("user__country", "reviewed_by")
+                                        .order_by("-submitted_at")[:8],
+        "signups_today": customers.filter(date_joined__gte=today).count(),
         "fx": fx.status(),
     })
 
@@ -110,9 +114,11 @@ def overview(request):
 @staff_member_required
 def kyc_queue(request):
     status = request.GET.get("status", "PENDING")
-    qs = KYCProfile.objects.select_related("user__country", "nationality").order_by("submitted_at")
+    qs = KYCProfile.objects.select_related("user__country", "nationality", "reviewed_by")
     if status:
         qs = qs.filter(status=status)
+    # The pending queue is worked oldest first; every other view shows the newest first.
+    qs = qs.order_by("submitted_at") if status == "PENDING" else qs.order_by(F("submitted_at").desc(nulls_last=True), "-user__date_joined")
     counts = dict(KYCProfile.objects.values_list("status").annotate(n=Count("id")))
     return render(request, "backoffice/kyc_queue.html", {
         "page": Paginator(qs, 25).get_page(request.GET.get("page")), "status": status,
@@ -173,7 +179,10 @@ def users(request):
     region = request.GET.get("region", "")
     if region:
         qs = qs.filter(country__region=region)
-    return render(request, "backoffice/users.html", {
+    joined = request.GET.get("joined", "")
+    if joined in ("1", "7", "30"):
+        qs = qs.filter(date_joined__gte=timezone.now() - timedelta(days=int(joined)))
+    return render(request, "backoffice/users.html", {"joined": joined,
         "page": Paginator(qs.order_by("-date_joined"), 25).get_page(request.GET.get("page")),
         "q": q, "filter": f, "region": region, "regions": Region.choices})
 

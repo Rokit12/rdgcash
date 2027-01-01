@@ -266,7 +266,7 @@ input[type=date], input[type=file] { width: 100%; padding: 10px 12px; border: 1.
 .kpi .v { font-size: 1.65rem; font-weight: 800; letter-spacing: -.5px; margin: 2px 0; font-variant-numeric: tabular-nums; }
 .kpi .s { font-size: .8rem; color: var(--muted); }
 .kpi.warnk { border-left: 4px solid #f5a524; }
-.bo-g { grid-template-columns: 2fr 1fr; } .bo-g2 { grid-template-columns: 1fr 1fr; margin-top: 20px; }
+.bo-g { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .bo-g2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 20px; }
 .card-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; } .card-h h2 { margin: 0; }
 .chart { position: relative; height: 280px; }
 .bar-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -301,3 +301,5 @@ svg.spark { width: 120px; height: 28px; display: block; }
 @media (max-width: 1000px) { .bo-g, .bo-g2 { grid-template-columns: 1fr; } }
 .bo-g.staffg { grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); }
 @media (max-width: 1000px) { .bo-g.staffg { grid-template-columns: 1fr; } }
+
+.tag { white-space: nowrap; }

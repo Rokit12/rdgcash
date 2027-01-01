@@ -31,6 +31,21 @@
   </div>
 </div>
 
+<div class="grid bo-g2">
+  <div class="card"><div class="card-h"><h2>Recent registrations</h2><a class="small" href="{% url 'bo_users' %}?joined=7">All new customers →</a></div>
+    <p class="small muted" style="margin:-4px 0 8px">{{ signups_today }} today · {{ kpi.signups7 }} in the last 7 days</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Customer</th><th>Joined</th><th>KYC</th></tr></thead><tbody>
+    {% for x in recent_signups %}<tr class="click" onclick="location.href='{% url 'bo_user' x.pk %}'"><td><a href="{% url 'bo_user' x.pk %}"><strong>{{ x.display_name }}</strong></a><br><span class="small muted">@{{ x.username }} · {{ x.country }}</span></td>
+      <td class="small">{{ x.date_joined|naturaltime }}</td><td><span class="tag k{{ x.kyc_status }}">{{ x.kyc.get_status_display|default:"Not started" }}</span></td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">No customers yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><div class="card-h"><h2>Recent KYC submissions</h2><a class="small" href="{% url 'bo_kyc' %}?status=">All KYC →</a></div>
+    <div class="scroll"><table class="data"><thead><tr><th>Applicant</th><th>ID</th><th>Submitted</th><th>Status</th></tr></thead><tbody>
+    {% for p in recent_kyc %}<tr class="click" onclick="location.href='{% url 'bo_kyc_detail' p.pk %}'"><td><a href="{% url 'bo_kyc_detail' p.pk %}"><strong>{{ p.legal_name|default:p.user.display_name }}</strong></a><br><span class="small muted">{{ p.user.country }}</span></td>
+      <td class="small">{{ p.get_id_type_display|default:"—" }}</td><td class="small">{{ p.submitted_at|naturaltime }}</td>
+      <td><span class="tag k{{ p.status }}">{{ p.get_status_display }}</span>{% if p.reviewed_by %}<br><span class="small muted">by {{ p.reviewed_by.username }}</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4" class="muted">No submissions yet.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+
 <div class="card" style="margin-top:20px"><div class="card-h"><h2>Latest transactions</h2><a class="small" href="{% url 'bo_transactions' %}">All transactions →</a></div>
   {% include "backoffice/_tx_table.html" with txns=recent %}</div>
 {{ chart_daily|json_script:"d-daily" }}{{ chart_kinds|json_script:"d-kinds" }}
