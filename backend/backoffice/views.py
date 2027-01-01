@@ -21,6 +21,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.models import AdminAction, KYCProfile, User
+from accounts.staff import ROLES as STAFF_ROLES
 from wallet import fx
 from wallet.models import Biller, Country, Currency, FXConfig, RateFetch, RateHistory, Region, Transaction, Wallet
 
@@ -353,3 +354,89 @@ def billers(request):
 def audit(request):
     return render(request, "backoffice/audit.html", {
         "page": Paginator(AdminAction.objects.select_related("staff"), 40).get_page(request.GET.get("page"))})
+
+
+# ---------------------------------------------------------------- Staff logins
+
+
+class StaffForm(forms.Form):
+    username = forms.RegexField(regex=r"^[\w.@+-]{3,30}$", max_length=30,
+                                error_messages={"invalid": "Use 3–30 letters, numbers or . @ + - _"})
+    first_name = forms.CharField(max_length=60)
+    last_name = forms.CharField(max_length=60, required=False)
+    email = forms.EmailField()
+    role = forms.ChoiceField(choices=list(STAFF_ROLES.items()))
+    password = forms.CharField(required=False, widget=forms.PasswordInput(render_value=False),
+                               help_text="Leave blank to generate a strong password (shown once).")
+
+    def clean_username(self):
+        u = self.cleaned_data["username"]
+        if User.objects.filter(username__iexact=u).exists():
+            raise forms.ValidationError("That username is taken.")
+        return u
+
+    def clean_email(self):
+        e = self.cleaned_data["email"].lower()
+        if User.objects.filter(email__iexact=e).exists():
+            raise forms.ValidationError("An account with this email already exists.")
+        return e
+
+
+def _superuser_only(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+
+
+@staff_member_required
+def staff_logins(request):
+    from django.core.exceptions import ValidationError
+    from accounts import staff as st
+
+    _superuser_only(request)
+    form = StaffForm()
+    if request.method == "POST":
+        action = request.POST.get("action", "create")
+        if action == "create":
+            form = StaffForm(request.POST)
+            if form.is_valid():
+                d = form.cleaned_data
+                pw = d["password"] or st.generate_password()
+                try:
+                    u, _ = st.create_staff(d["username"], d["email"], pw, d["role"], d["first_name"], d["last_name"])
+                except ValidationError as e:
+                    form.add_error("password", e)
+                else:
+                    _log(request, "staff_create", u.username, d["role"])
+                    msg = f"Login created for {u.username} ({st.ROLES[d['role']].split(':')[0]})."
+                    if not d["password"]:
+                        msg += f" Password (copy it now, it won't be shown again): {pw}"
+                    messages.success(request, msg)
+                    return redirect("bo_staff")
+        else:
+            u = get_object_or_404(User, pk=request.POST.get("user"), is_staff=True)
+            if action == "reset":
+                pw = st.generate_password()
+                u.set_password(pw)
+                u.save(update_fields=["password"])
+                _log(request, "staff_reset_password", u.username)
+                messages.success(request, f"New password for {u.username} (copy it now, it won't be shown again): {pw}")
+            elif action == "role" and request.POST.get("role") in st.ROLES:
+                if u == request.user and request.POST["role"] != "ADMIN":
+                    messages.error(request, "You can't remove your own administrator access.")
+                else:
+                    st.set_role(u, request.POST["role"])
+                    _log(request, "staff_role", u.username, request.POST["role"])
+                    messages.success(request, f"{u.username} is now {st.ROLES[request.POST['role']].split(':')[0]}.")
+            elif action in ("deactivate", "activate"):
+                if u == request.user:
+                    messages.error(request, "You can't deactivate your own login.")
+                else:
+                    u.is_active = action == "activate"
+                    u.save(update_fields=["is_active"])
+                    _log(request, "staff_" + action, u.username)
+                    messages.success(request, f"{u.username} {'can sign in again' if u.is_active else 'can no longer sign in'}.")
+            return redirect("bo_staff")
+    people = User.objects.filter(is_staff=True).prefetch_related("groups").order_by("-is_active", "username")
+    rows = [{"u": u, "role": st.role_of(u)} for u in people]
+    return render(request, "backoffice/staff.html", {"form": form, "rows": rows,
+                                                     "roles": {k: v.split(":")[0] for k, v in st.ROLES.items()}})

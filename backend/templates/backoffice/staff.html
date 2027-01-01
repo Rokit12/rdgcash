@@ -1,0 +1,25 @@
+{% extends "backoffice/base.html" %}{% load humanize %}{% block title %}Staff logins{% endblock %}
+{% block heading %}Staff logins{% endblock %}
+{% block content %}
+<div class="grid bo-g staffg">
+  <div class="card"><div class="card-h"><h2>Who can sign in to the dashboard</h2><span class="small muted">{{ rows|length }} login{{ rows|length|pluralize }}</span></div>
+    <div class="scroll"><table class="data">
+      <thead><tr><th>Login</th><th>Role</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead>
+      <tbody>{% for r in rows %}<tr>
+        <td><strong>{{ r.u.username }}</strong>{% if r.u == request.user %} <span class="tag">you</span>{% endif %}<br><span class="small muted">{{ r.u.get_full_name|default:"—" }} · {{ r.u.email }}</span></td>
+        <td><form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="role"><input type="hidden" name="user" value="{{ r.u.pk }}">
+          <select name="role" onchange="this.form.submit()" aria-label="Role for {{ r.u.username }}">{% for k, v in roles.items %}<option value="{{ k }}" {% if r.role == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></form></td>
+        <td class="nw small">{{ r.u.last_login|naturaltime|default:"never" }}</td>
+        <td>{% if r.u.is_active %}<span class="tag PAID">Active</span>{% else %}<span class="tag DECLINED">Deactivated</span>{% endif %}</td>
+        <td class="r nw"><form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="user" value="{{ r.u.pk }}">
+          <button class="btn sm ghost" name="action" value="reset">Reset password</button>
+          {% if r.u != request.user %}{% if r.u.is_active %}<button class="btn sm ghost danger" name="action" value="deactivate">Deactivate</button>{% else %}<button class="btn sm" name="action" value="activate">Reactivate</button>{% endif %}{% endif %}</form></td>
+      </tr>{% endfor %}</tbody></table></div>
+    <p class="small muted" style="margin:12px 0 0"><strong>Administrator</strong>: everything, including this page. <strong>Compliance</strong>: KYC review and customers (freeze/unfreeze). <strong>Viewer</strong>: can look but not change anything.</p>
+  </div>
+  <div class="card"><h2>Create a login</h2>
+    <form method="post" autocomplete="off">{% csrf_token %}<input type="hidden" name="action" value="create">{% include "_form.html" %}<button class="btn block">Create login</button></form>
+    <p class="small muted" style="margin-top:12px">Passwords must be at least 8 characters and not too common. A generated password is shown once, so copy it to the person securely.</p>
+  </div>
+</div>
+{% endblock %}

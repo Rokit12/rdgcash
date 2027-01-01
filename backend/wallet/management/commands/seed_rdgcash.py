@@ -111,6 +111,23 @@ COMPLIANCE_PERMS = ["view_user", "change_user", "view_kycprofile", "change_kycpr
 
 
 class Command(BaseCommand):
+    def _bootstrap_admin(self):
+        """Create/update the administrator named in RDGCASH_ADMIN_USERNAME / _PASSWORD / _EMAIL (e.g. on Vercel)."""
+        import os
+
+        from accounts.staff import create_staff
+
+        username, password = os.environ.get("RDGCASH_ADMIN_USERNAME"), os.environ.get("RDGCASH_ADMIN_PASSWORD")
+        if not (username and password):
+            return
+        email = os.environ.get("RDGCASH_ADMIN_EMAIL") or f"{username}@staff.rdgcash.local"
+        from django.core.exceptions import ValidationError
+        try:
+            create_staff(username, email, password, "ADMIN")
+        except ValidationError as e:
+            raise SystemExit("RDGCASH_ADMIN_PASSWORD is too weak: " + " ".join(e.messages))
+        self.stdout.write(f"✓ administrator login '{username}' from environment variables")
+
     help = "Seed RDGCASH reference data (and demo users with --demo)."
 
     def add_arguments(self, parser):
@@ -167,21 +184,21 @@ class Command(BaseCommand):
                     services.deposit(user, wallet, Decimal(opening), "DEMO")
             self.stdout.write(f"✓ demo users: {', '.join(u[0] for u in DEMO_USERS)} (password: {DEMO_PASSWORD})")
 
-            from django.contrib.auth.models import Group, Permission
-            group, _ = Group.objects.get_or_create(name="Compliance")
-            group.permissions.set(Permission.objects.filter(codename__in=COMPLIANCE_PERMS))
-            us = Country.objects.get(code="US")
-            for username, first, last, pw, sup, grp in STAFF:
-                staff, created = User.objects.get_or_create(username=username, defaults=dict(
-                    first_name=first, last_name=last, email=f"{username}@staff.rdgcash.local",
-                    phone=f"+1555000{len(username):04d}", country=us, is_staff=True, is_superuser=sup))
-                if created:
-                    staff.set_password(pw)
-                    staff.save()
-                if grp:
-                    staff.groups.add(group)
-            self.stdout.write("✓ staff logins at /staff/: admin / rdgcash-admin-2026 (administrator), "
-                              "compliance / rdgcash-compliance-2026 (KYC and customers only)")
+            import os
+
+            from accounts.staff import create_staff
+
+            if os.environ.get("RDGCASH_DEMO_STAFF", "1") == "1":
+                for username, first, last, pw, sup, grp in STAFF:
+                    if not User.objects.filter(username=username).exists():
+                        create_staff(username, f"{username}@staff.rdgcash.local", pw, "ADMIN" if sup else "COMPLIANCE",
+                                     first, last, validate=False)
+                self.stdout.write("✓ demo staff logins at /staff/: admin / rdgcash-admin-2026 (administrator), "
+                                  "compliance / rdgcash-compliance-2026 (KYC and customers only)")
+            else:  # public demo staff logins turned off: make sure they cannot sign in
+                User.objects.filter(username__in=[s[0] for s in STAFF]).update(is_active=False)
+
+        self._bootstrap_admin()
 
         if history:
             n = create_history(self.stdout)

@@ -299,3 +299,5 @@ svg.spark { width: 120px; height: 28px; display: block; }
 .bo-login { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(150deg, var(--navy-700), var(--navy-900)); padding: 20px; }
 .bo-login .card { width: 100%; max-width: 420px; }
 @media (max-width: 1000px) { .bo-g, .bo-g2 { grid-template-columns: 1fr; } }
+.bo-g.staffg { grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); }
+@media (max-width: 1000px) { .bo-g.staffg { grid-template-columns: 1fr; } }

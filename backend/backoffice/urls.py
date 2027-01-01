@@ -15,4 +15,5 @@ urlpatterns = [
     path("fx/", views.fx_view, name="bo_fx"),
     path("billers/", views.billers, name="bo_billers"),
     path("audit/", views.audit, name="bo_audit"),
+    path("staff/", views.staff_logins, name="bo_staff"),
 ]

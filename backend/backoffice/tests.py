@@ -96,3 +96,55 @@ class BackofficeTests(TestCase):
         self.client.post(reverse("bo_billers"), {"name": "Abuja Water Board", "category": "WATER", "country": "NG",
                                                  "account_label": "Account number"})
         self.assertTrue(Biller.objects.filter(name="Abuja Water Board", owner__kyc__status="VERIFIED").exists())
+
+
+@override_settings(MEDIA_ROOT=TMP)
+class StaffLoginTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_rdgcash", "--demo", stdout=open("/dev/null", "w"))
+        FXConfig.objects.update(paused=True)
+
+    def test_admin_creates_compliance_login_with_generated_password(self):
+        self.client.login(username="admin", password="rdgcash-admin-2026")
+        r = self.client.post(reverse("bo_staff"), {"action": "create", "username": "grace", "first_name": "Grace",
+                                                   "email": "grace@rdgcash.com", "role": "COMPLIANCE", "password": ""},
+                             follow=True)
+        msg = [str(m) for m in r.context["messages"]][0]
+        pw = msg.split(": ")[-1]
+        u = User.objects.get(username="grace")
+        self.assertTrue(u.is_staff and not u.is_superuser and u.groups.filter(name="Compliance").exists())
+        self.assertTrue(self.client.login(username="grace", password=pw))
+        self.assertEqual(self.client.get(reverse("bo_kyc")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("bo_staff")).status_code, 403)  # only administrators manage logins
+
+    def test_weak_password_rejected_and_self_protection(self):
+        self.client.login(username="admin", password="rdgcash-admin-2026")
+        self.client.post(reverse("bo_staff"), {"action": "create", "username": "bob", "first_name": "Bob",
+                                               "email": "bob@rdgcash.com", "role": "ADMIN", "password": "password"})
+        self.assertFalse(User.objects.filter(username="bob").exists())
+        me = User.objects.get(username="admin")
+        self.client.post(reverse("bo_staff"), {"action": "deactivate", "user": me.pk})
+        me.refresh_from_db()
+        self.assertTrue(me.is_active)
+
+    def test_reset_and_deactivate(self):
+        self.client.login(username="admin", password="rdgcash-admin-2026")
+        c = User.objects.get(username="compliance")
+        self.client.post(reverse("bo_staff"), {"action": "deactivate", "user": c.pk})
+        self.assertFalse(self.client.login(username="compliance", password="rdgcash-compliance-2026"))
+        self.assertTrue(AdminAction.objects.filter(action="staff_deactivate").exists())
+
+    def test_command_and_env_bootstrap(self):
+        from io import StringIO
+        out = StringIO()
+        call_command("create_staff", "ops", "--email", "ops@rdgcash.com", "--role", "VIEWER", stdout=out)
+        self.assertIn("Password (shown once)", out.getvalue())
+        self.assertFalse(User.objects.get(username="ops").is_superuser)
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"RDGCASH_ADMIN_USERNAME": "owner", "RDGCASH_ADMIN_PASSWORD": "Vq8-lake-Orbit-52",
+                                          "RDGCASH_DEMO_STAFF": "0"}):
+            call_command("seed_rdgcash", "--demo", stdout=StringIO())
+        self.assertTrue(self.client.login(username="owner", password="Vq8-lake-Orbit-52"))
+        self.assertFalse(User.objects.get(username="admin").is_active)  # public demo logins switched off

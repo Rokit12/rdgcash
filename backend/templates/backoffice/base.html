@@ -13,6 +13,7 @@
       <a href="{% url 'bo_fx' %}" class="{% if u == 'bo_fx' %}active{% endif %}"><span class="ico">₿</span>Live FX</a>
       <a href="{% url 'bo_billers' %}" class="{% if u == 'bo_billers' %}active{% endif %}"><span class="ico">▤</span>Billers</a>
       <a href="{% url 'bo_audit' %}" class="{% if u == 'bo_audit' %}active{% endif %}"><span class="ico">☰</span>Audit log</a>
+      {% if request.user.is_superuser %}<a href="{% url 'bo_staff' %}" class="{% if u == 'bo_staff' %}active{% endif %}"><span class="ico">⚿</span>Staff logins</a>{% endif %}
     </nav>
     <div class="foot">
       Signed in as <strong>{{ request.user.get_full_name|default:request.user.username }}</strong><br>

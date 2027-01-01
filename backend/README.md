@@ -35,6 +35,16 @@ Open http://127.0.0.1:8000. Demo logins (password `rdgcash-demo-2026`):
 
 Run tests: `python manage.py test`
 
+## Admin logins
+
+- **In the dashboard:** sign in as an administrator, then go to **Staff → Staff logins**. You can create logins with one of three roles, reset passwords, change roles and deactivate people. Each login gets a strong generated password unless you type one, and the generated password is shown only once. Every change is recorded in the audit log.
+  - **Administrator:** everything.
+  - **Compliance:** KYC review and customers.
+  - **Viewer:** read-only.
+- **From the command line:** `python manage.py create_staff ada --email ada@yourco.com --role ADMIN` (roles: `ADMIN`, `COMPLIANCE`, `VIEWER`).
+- **On Vercel or other hosts without a shell:** set `RDGCASH_ADMIN_USERNAME`, `RDGCASH_ADMIN_PASSWORD` and `RDGCASH_ADMIN_EMAIL`. Each deploy creates or updates that administrator.
+- **Turning off the public demo logins:** `admin` / `rdgcash-admin-2026` and `compliance` / `rdgcash-compliance-2026` are published in this repo. Set `RDGCASH_DEMO_STAFF=0` to stop creating them and to deactivate them if they already exist. Do this as soon as your own administrator works.
+
 ## Deploy on Vercel
 
 Vercel detects `manage.py` and runs Django as a serverless function. In the Vercel project, set **Root Directory** to `backend`.
