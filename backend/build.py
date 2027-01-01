@@ -1,8 +1,9 @@
 """Vercel build step (runs after dependencies are installed).
 
 * With DATABASE_URL (Postgres): apply migrations and load reference data
-  (currencies, countries, billers). Set RDGCASH_DEMO_DATA=1 to also create
-  the demo customers, staff logins and 30 days of activity on an empty database.
+  (currencies, countries, billers). In demo mode (the default) it also adds the
+  demo customers, staff logins and 30 days of activity once; existing data is
+  never reset. RDGCASH_MODE=production (or RDGCASH_DEMO_DATA=0) skips the demo data.
 * Without DATABASE_URL: build a demo SQLite database (plus sample KYC files)
   in demo_db/. It ships with the function and is copied to /tmp at startup.
 """
@@ -24,7 +25,8 @@ def main():
     if os.environ.get("DATABASE_URL"):
         manage("migrate", "--noinput")
         args = ["seed_rdgcash"]
-        if os.environ.get("RDGCASH_DEMO_DATA") == "1":
+        demo_mode = os.environ.get("RDGCASH_MODE", "demo") != "production"
+        if os.environ.get("RDGCASH_DEMO_DATA", "1" if demo_mode else "0") == "1":
             args += ["--demo", "--history"]
         manage(*args)
         return

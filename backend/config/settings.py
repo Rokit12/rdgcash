@@ -11,6 +11,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Vercel sets VERCEL=1 in builds and functions.
 ON_VERCEL = bool(os.environ.get("VERCEL"))
+# Demo mode (default): demo customers, demo staff logins and a demo credit for new customers.
+# Set RDGCASH_MODE=production before real customers use the app.
+DEMO_MODE = os.environ.get("RDGCASH_MODE", "demo") != "production"
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-change-me-in-production")
 # Debug pages are on locally and OFF on Vercel unless DJANGO_DEBUG=1 is set explicitly.
@@ -127,6 +130,33 @@ elif ON_VERCEL:
 else:
     MEDIA_ROOT = BASE_DIR / "private_media"
 MEDIA_URL = "/private-media-not-public/"
+# Private cloud storage for KYC documents (recommended on Vercel): Amazon S3 or any
+# S3-compatible store such as Cloudflare R2. Files stay private and are only served
+# to staff through accounts.views.kyc_file.
+if os.environ.get("KYC_S3_BUCKET"):
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "bucket_name": os.environ["KYC_S3_BUCKET"],
+                "access_key": os.environ.get("KYC_S3_ACCESS_KEY_ID"),
+                "secret_key": os.environ.get("KYC_S3_SECRET_ACCESS_KEY"),
+                "region_name": os.environ.get("KYC_S3_REGION") or None,
+                "endpoint_url": os.environ.get("KYC_S3_ENDPOINT_URL") or None,  # e.g. R2: https://<account>.r2.cloudflarestorage.com
+                "default_acl": None,
+                "querystring_auth": True,
+                "file_overwrite": False,
+                "location": "kyc-private",
+            },
+        },
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
+elif ON_VERCEL and os.environ.get("DATABASE_URL"):
+    # No bucket configured: keep documents in the shared database so every instance sees them.
+    STORAGES = {
+        "default": {"BACKEND": "accounts.dbstorage.DatabaseStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
 KYC_MAX_UPLOAD_MB = 5
 KYC_ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".pdf"]
 
@@ -182,11 +212,14 @@ RDGCASH = {
     "MAX_TRANSACTION_USD": Decimal("10000"),
     # Wallet created automatically at sign-up gets this demo top-up (dev only).
     # Demo money credited once when staff approve a customer's KYC, so new demo accounts can
-    # send to each other. On by default (USD 500) only for the Vercel demo without a database;
-    # set RDGCASH_DEMO_CREDIT_USD=0 to turn off, and keep it 0 for real customers.
+    # send to each other. USD 500 by default on Vercel in demo mode; always 0 when
+    # RDGCASH_MODE=production (enforced below). Override with RDGCASH_DEMO_CREDIT_USD.
     "SIGNUP_DEMO_CREDIT_USD": Decimal(os.environ.get(
-        "RDGCASH_DEMO_CREDIT_USD", "500" if ON_VERCEL and not os.environ.get("DATABASE_URL") else "0")),
+        "RDGCASH_DEMO_CREDIT_USD", "500" if ON_VERCEL and DEMO_MODE else "0")),
 }
 
 # Pages may be framed by this site only (e.g. device previews); other sites are blocked.
 X_FRAME_OPTIONS = "SAMEORIGIN"
+
+if not DEMO_MODE:
+    RDGCASH["SIGNUP_DEMO_CREDIT_USD"] = Decimal("0")  # never give demo money to real customers

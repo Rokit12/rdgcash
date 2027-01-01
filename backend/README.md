@@ -47,17 +47,35 @@ Run tests: `python manage.py test`
 
 ## Deploy on Vercel
 
-Vercel detects `manage.py` and runs Django as a serverless function. In the Vercel project, set **Root Directory** to `backend`.
+Vercel detects `manage.py` and runs Django as a serverless function. Set **Root Directory** to `backend`.
 
-- **Out of the box (demo mode):** with no database connected, each deploy builds a demo database (`build.py`), and every function instance starts from a fresh copy of it in `/tmp`. Debug pages are off, and the `*.vercel.app` hosts are allowed automatically. Changes reset on redeploys and cold starts, and separate instances don't share data, so use this for demos only.
-- **For real data:** add a Postgres database under **Storage**, for example Neon. This sets `DATABASE_URL`, and the build then runs migrations and loads reference data. To also load the demo customers and history once, set `RDGCASH_DEMO_DATA=1`.
-- **Environment variables (Settings → Environment Variables):**
-  - `DJANGO_SECRET_KEY`: required. Use a long random value.
-  - `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`: your custom domain. For example, set `rdgcash.com` and `https://rdgcash.com`.
-  - `FX_PROVIDER` / `FX_API_KEY`: the rate feed.
-- **KYC uploads:** files are written to `/tmp`, which is temporary. Before real customers sign up, store them in a private bucket with django-storages (S3, R2 or GCS).
-- **Demo credit:** in the Vercel demo (no database), each new customer gets USD 500 in their home currency once staff approve their KYC, so new accounts can send to each other. Control it with `RDGCASH_DEMO_CREDIT_USD`. It's `0` by default everywhere else; keep it at `0` for real customers.
-- **Keeping rates fresh:** on Vercel, rates refresh on demand when a page or quote needs them (every `refresh_seconds`), so `run_fx_updater` isn't needed. If you want a fixed schedule, add a Vercel Cron that hits `/api/v1/rates/`.
+### Connect a database (required for sign-ups to stick)
+
+Vercel can run several copies of the app at once, and each one restarts from scratch. Without a database, each copy has its own temporary demo data: a customer who signs up on one copy is invisible to staff on another, and everything resets on every deploy.
+
+1. In your Vercel project, open **Storage → Create Database → Neon (Postgres)**, then connect it to the project for all environments. This sets `DATABASE_URL`.
+2. **Redeploy.**
+
+That's all. In **demo mode** (the default), each deploy then:
+- runs migrations and loads currencies, countries and billers
+- adds the demo customers (`john`, `mei`, `amina`, `chidi`, `priya` / `rdgcash-demo-2026`), the demo staff logins and 30 days of activity. This happens only once; existing data is never reset.
+- gives each new customer a one-time **USD 500 demo credit** when staff approve their KYC, so new accounts can send to each other
+- keeps KYC documents **in the database**, so every staff member can open them
+
+### Environment variables (Settings → Environment Variables)
+
+| Variable | Purpose |
+|---|---|
+| `DJANGO_SECRET_KEY` | **Required.** Use a long random value. |
+| `RDGCASH_ADMIN_USERNAME`, `RDGCASH_ADMIN_PASSWORD`, `RDGCASH_ADMIN_EMAIL` | Your own administrator, created or updated on every deploy |
+| `RDGCASH_DEMO_STAFF=0` | Turns off the public `admin` / `compliance` demo logins |
+| `RDGCASH_MODE=production` | Before real customers: turns off all demo data, demo logins and demo credit |
+| `KYC_S3_BUCKET`, `KYC_S3_ACCESS_KEY_ID`, `KYC_S3_SECRET_ACCESS_KEY`, plus `KYC_S3_REGION` (AWS) or `KYC_S3_ENDPOINT_URL` (Cloudflare R2) | Stores KYC documents in a private bucket. Recommended for production. |
+| `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` | Your custom domain, for example `rdgcash.com` and `https://rdgcash.com` |
+| `FX_PROVIDER`, `FX_API_KEY` | The exchange-rate feed |
+| `RDGCASH_DEMO_CREDIT_USD` | Changes the demo credit amount (`0` turns it off) |
+
+Exchange rates refresh on demand (every `refresh_seconds`), so `run_fx_updater` isn't needed on Vercel.
 
 ## Live exchange rates
 

@@ -188,7 +188,7 @@ class Command(BaseCommand):
 
             from accounts.staff import create_staff
 
-            if os.environ.get("RDGCASH_DEMO_STAFF", "1") == "1":
+            if os.environ.get("RDGCASH_DEMO_STAFF", "0" if os.environ.get("RDGCASH_MODE") == "production" else "1") == "1":
                 for username, first, last, pw, sup, grp in STAFF:
                     if not User.objects.filter(username=username).exists():
                         create_staff(username, f"{username}@staff.rdgcash.local", pw, "ADMIN" if sup else "COMPLIANCE",

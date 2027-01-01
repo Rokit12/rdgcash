@@ -118,3 +118,15 @@ class AdminAction(models.Model):
 
     def __str__(self):
         return f"{self.at:%Y-%m-%d %H:%M} {self.staff} {self.action} {self.target}"
+
+
+class StoredFile(models.Model):
+    """File contents kept in the database (see accounts.dbstorage)."""
+
+    name = models.CharField(max_length=255, unique=True)
+    content = models.BinaryField()
+    size = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
