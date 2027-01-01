@@ -202,6 +202,7 @@ class Command(BaseCommand):
 
         if history:
             n = create_history(self.stdout)
-            self.stdout.write(f"✓ {n} demo transactions over the last 30 days, KYC queue and rate history")
+            self.stdout.write(f"✓ {n} demo transactions over the last 30 days, KYC queue and rate history" if n
+                              else "✓ demo history already present (kept as is)")
 
         FXConfig.objects.filter(pk=cfg.pk).update(paused=was_paused)
