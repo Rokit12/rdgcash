@@ -314,7 +314,7 @@ P.kyc=()=>{const k=U[me].kyc,st=(a,b)=>k===a?"now":b.includes(k)?"done":"";
  ${f("k-num","ID number",I("k-num"))}${f("k-exp","ID expiry date",I("k-exp","date"))}${f("k-front","Photo of ID (front)",I("k-front","file",'accept="image/*,.pdf"'))}
  ${f("k-back","Photo of ID (back) — not needed for passports",I("k-back","file",'accept="image/*,.pdf"'))}${f("k-selfie","Selfie holding your ID",I("k-selfie","file",'accept="image/*"'))}</div>
  <label class="check" style="margin:6px 0 10px"><input type="checkbox" id="k-ok"> I confirm these details are true and the documents are mine</label>
- <p class="small muted">JPG, PNG or PDF, up to 5 MB each. In this preview, files stay in your browser and are not uploaded.</p><button class="btn">Submit for review</button></form>`};
+ <p class="small muted">JPG, PNG or PDF, up to 5 MB each. In this demo, files are kept only in your browser and never uploaded.</p><button class="btn">Submit for review</button></form>`};
 P.history=()=>{const k=ctx.k||"",l=mine().filter(t=>!k||t.kind===k);return`<h1>Transaction history</h1><div class="pills"><button class="pill ${!k?"on":""}" data-k="">All</button>${Object.entries(KIND).map(([a,b])=>`<button class="pill ${k===a?"on":""}" data-k="${a}">${b}</button>`).join("")}</div><div class="card">${l.length?`<ul class="list">${l.map(txRow).join("")}</ul>`:`<p class="muted">No transactions.</p>`}</div>`};
 P.receipt=()=>{const t=TX.find(x=>x.id===ctx.id),v=view_(t);return`<a data-go="history" class="small">← History</a><div class="card" style="max-width:560px;margin-top:10px"><div style="text-align:center;margin-bottom:18px"><div class="av ${v.d}" style="margin:0 auto 10px;width:56px;height:56px;font-size:1.4rem">${v.d==="in"?"↓":v.d==="convert"?"⇄":"↗"}</div>
  <div style="font-size:2rem;font-weight:800" class="${v.d==="in"?"green":""}">${v.d==="in"?"+":"−"}${fmt(Math.abs(v.amt),v.c)} ${v.c}</div><div class="muted">${KIND[t.kind]} · ${esc(v.who)}</div><span class="tag ok">Completed</span></div>
@@ -331,7 +331,7 @@ function pubShell(body){return`<header class="pub-head"><button class="brand" da
  <div><h4>Product</h4><button data-pub="landing" data-anchor="how">How it works</button><button data-pub="landing" data-anchor="fees">Fees</button><button data-pub="signup">Open account</button><button data-pub="signin">Sign in</button></div>
  <div><h4>Company</h4><button data-pub="about">About us</button><button data-pub="about" data-anchor="contact">Contact</button><button data-pub="staff">Staff sign in</button></div>
  <div><h4>Legal</h4><button data-pub="terms">Terms of Service</button><button data-pub="privacy">Privacy Policy</button><button data-pub="aml">AML &amp; KYC Policy</button><button data-pub="cookies">Cookie Policy</button></div></div>
- <div class="pw copy">© 2026 RDGCASH Limited. All rights reserved.</div></footer>`}
+ <div class="pw copy">© 2026 RDGCASH Limited. All rights reserved. · Demo data is saved in this browser. <a data-reset style="color:#c9d6f2;text-decoration:underline">Reset demo data</a></div></footer>`}
 const PUB={};
 PUB.landing=()=>`<section class="hero2"><div class="pw hgrid"><div><div class="tl">FAST · SECURE · GLOBAL</div><h1>Send, receive and pay across <span>America</span>, <span>Asia</span> and <span>Africa</span></h1>
  <p class="lead">One account for families, traders and businesses. Send money home, pay suppliers in China, or settle bills in Nairobi, with the fee and exchange rate shown before you confirm.</p>
@@ -419,8 +419,8 @@ app.addEventListener("submit",e=>{e.preventDefault();const f=e.target,v=n=>f[n].
    me=c.user;flash=`Welcome to RDGCASH! Your ${h} wallet is ready. Verify your identity to start sending and paying.`;go("kyc")}
   else if(f.id==="f-kyc"){const g=n=>document.getElementById("k-"+n),dob=new Date(g("dob").value),exp=new Date(g("exp").value),age=(Date.now()-dob)/31557600000;
    const err=!g("name").value.trim()?"Enter your full legal name.":isNaN(age)?"Enter your date of birth.":age<18?"You must be 18 or older to use RDGCASH.":!g("occ").value.trim()||!g("addr").value.trim()||!g("city").value.trim()?"Complete your address and occupation.":!g("src").value?"Choose your main source of funds.":!g("type").value||!g("num").value.trim()?"Choose your ID type and enter the ID number.":isNaN(exp)||exp<=new Date()?"Your ID must not be expired.":!g("front").files.length?"Upload a photo of the front of your ID.":g("type").value!=="Passport"&&!g("back").files.length?"Upload the back of your ID card or licence.":!g("selfie").files.length?"Upload a selfie holding your ID.":!g("ok").checked?"Please confirm your details are true.":"";
-   if(err)return go("kyc",{err});const fu=x=>g(x).files[0]?URL.createObjectURL(g(x).files[0]):null;
-   U[me].docs={front:fu("front"),selfie:fu("selfie"),...(g("type").value!=="Passport"?{back:fu("back")}:{})};
+   if(err)return go("kyc",{err});const uid=me,fl=x=>g(x).files[0]||null,files={front:fl("front"),selfie:fl("selfie"),...(g("type").value!=="Passport"?{back:fl("back")}:{})};
+   U[me].docs={};for(const[k,f]of Object.entries(files)){U[me].docs[k]=null;if(f)shrink(f).then(d=>{U[uid].docs[k]=d;saveSoon()})}
    U[me].ki={name:g("name").value.trim(),dob:g("dob").value,nat:g("nat").value,addr:g("addr").value.trim(),city:g("city").value.trim(),occ:g("occ").value.trim(),src:g("src").value,id:g("type").value,num:g("num").value.trim(),exp:g("exp").value,sub:Date.now()};
    U[me].kyc="PENDING";flash="Thanks! Your documents are under review. This usually takes less than a day.";go("kyc")}
   else if(f.id==="f-open"){if(v("c")){U[me].wallets[v("c")]=0;flash=v("c")+" wallet opened.";go("wallets")}}
@@ -482,7 +482,7 @@ const KST={UNVERIFIED:"Not started",PENDING:"Under review",VERIFIED:"Verified",R
 const BON=[["bo","▦","Overview"],["bo-kyc","✓","KYC review"],["bo-users","◉","Customers"],["bo-tx","⇄","Transactions"],["bo-fx","₿","Live FX"],["bo-billers","▤","Billers"],["bo-audit","☰","Audit log"],["bo-staff","⚿","Staff logins"]];
 function boShell(title,body){const pk=custs().filter(x=>x.kyc==="PENDING").length,on=v=>view===v||view.startsWith(v+"-d")||(v==="bo-kyc"&&view==="bo-kycd")||(v==="bo-users"&&view==="bo-user");
  return`<div class="shell"><aside class="side" style="background:var(--navy-900)"><div class="brand">${BR}</div><div class="bol">ADMIN</div><nav class="nav">${BON.filter(([v])=>v!=="bo-staff"||can()).map(([v,i,l])=>`<button data-bo="${v}" class="${on(v)?"on":""}"><span class="ico">${i}</span>${l}${v==="bo-kyc"&&pk?`<span class="badge w">${pk}</span>`:""}</button>`).join("")}</nav>
- <div class="foot">Signed in as <strong>${esc(STAFF[staff].name)}</strong><br>${STAFF[staff].role}<br><button class="btn sm ghost" data-staffout style="color:#fff;border-color:rgba(255,255,255,.25);margin-top:8px">Log out</button></div></aside>
+ <div class="foot">Signed in as <strong>${esc(STAFF[staff].name)}</strong><br>${STAFF[staff].role}<br>${can()?'<a data-reset style="color:#9fb0d4;font-size:.78rem;text-decoration:underline">Reset demo data</a><br>':""}<button class="btn sm ghost" data-staffout style="color:#fff;border-color:rgba(255,255,255,.25);margin-top:8px">Log out</button></div></aside>
  <main style="max-width:1280px"><div class="bot"><h1 style="margin:0">${title}</h1><span class="small muted" data-fx-status>${statusHtml()}</span></div>${flash?`<div class="flash">${esc(flash)}</div>`:""}${ctx.err?`<div class="err">${esc(ctx.err)}</div>`:""}${body}</main></div>
  <nav class="bnav">${BON.slice(0,4).map(([v,i,l])=>`<button data-bo="${v}" class="${on(v)?"on":""}"><span class="ico">${i}</span>${l.split(" ")[0]}</button>`).join("")}<button data-more class="${["bo-fx","bo-billers","bo-audit","bo-staff"].includes(view)?"on":""}"><span class="ico">⋯</span>More</button></nav>
  ${sheet?`<div class="sheet-bg" data-more></div><div class="sheet" role="dialog" aria-label="More"><div class="grab"></div><span class="sw">Signed in as <strong>${esc(STAFF[staff].name)}</strong> · ${STAFF[staff].role}</span>
@@ -563,7 +563,7 @@ BO["bo-staff"]=()=>{if(!can())return boShell("Staff logins",'<div class="err">On
  <div class="card"><h2>Create a login</h2><form id="f-newstaff"><div class="field"><label for="ns-u">Username</label><input id="ns-u" autocomplete="off" value="${esc(f.u||"")}"></div><div class="field"><label for="ns-n">Full name</label><input id="ns-n" value="${esc(f.n||"")}"></div>
  <div class="field"><label for="ns-e">Email</label><input id="ns-e" type="email" value="${esc(f.e||"")}"></div><div class="field"><label for="ns-r">Role</label><select id="ns-r">${Object.entries(SR).map(([k,v])=>`<option value="${k}" ${f.r===k?"selected":""}>${v}</option>`).join("")}</select></div>
  <div class="field"><label for="ns-p">Password</label><input id="ns-p" type="password" autocomplete="new-password"><small class="muted">Leave blank to generate a strong password, shown once.</small></div><button class="btn block">Create login</button></form>
- <p class="small muted" style="margin-top:12px">In this preview, logins last until you reload. In the full app they're saved, and you can also create your first administrator from Vercel settings.</p></div></div>`)};
+ <p class="small muted" style="margin-top:12px">In this demo, logins are saved in your browser. In the full app they're saved on the server, and you can also create your first administrator from Vercel settings.</p></div></div>`)};
 PUB.staff=()=>`<div class="authc"><div class="card"><div class="bol" style="color:var(--muted);margin:0 0 6px">ADMIN DASHBOARD</div><h1>Staff sign in</h1><form id="f-staff">${ctx.err?`<div class="err">${esc(ctx.err)}</div>`:""}<div class="field"><label for="st-u">Username</label><input id="st-u" autocomplete="off"></div><div class="field"><label for="st-p">Password</label><input id="st-p" type="password"></div><button class="btn block">Sign in</button></form></div>
  <div class="card" style="margin-top:16px"><h2>Sample staff logins</h2><p class="small muted">Demo only. Tap to fill in.</p>${Object.entries(STAFF).filter(([,s])=>s.demo).map(([u,s])=>`<button class="who" data-sfill="${u}"><div class="av out">${s.name[0]}</div><div style="flex:1"><strong>${u}</strong> · <span class="small">${s.pw}</span><div class="small muted">${s.name} · ${s.role}${s.all?" (full access)":" (KYC and customers)"}</div></div></button>`).join("")}</div></div>`;
 
@@ -595,7 +595,25 @@ app.addEventListener("submit",e=>{const f=e.target,id=f.id;if(!["f-staff","f-bou
  else if(id==="f-botx")go("bo-tx",{q:g("tq").value.trim(),k:g("tk").value,d:+g("td").value||0,min:+g("tm").value||0,xb:g("tx").checked});
  else if(id==="f-fx"){if(!can())return;FXC.refresh=Math.max(2,+g("fr").value||5);FXC.lock=Math.max(5,+g("fl").value||30);FXC.markup=Math.min(5,Math.max(0,+g("fm").value||0));FXC.paused=g("fpz").checked;
   audit("fx_settings","FX",`refresh=${FXC.refresh}s, lock=${FXC.lock}s, margin=${FXC.markup}%${FXC.paused?", paused":""}`);flash="FX settings saved.";go("bo-fx")}},true);
-go("landing");
+/* ===================== Saving demo data in this browser ===================== */
+function shrink(file){return new Promise(res=>{if(!/^image\//.test(file.type)){res(null);return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);try{res(c.toDataURL("image/jpeg",.72))}catch(e){res(null)}};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
+const KEY="rdgcash-demo-v1";let saveT=null,loading=false;
+function snapshot(){return{v:1,at:Date.now(),U,TX,REQ,STAFF,AUDIT,seq,me,staff,off:BILLERS.filter(b=>b.off).map(b=>b.id),rates:Object.fromEntries(Object.keys(CUR).map(c=>[c,CUR[c][3]])),fx:{refresh:FXC.refresh,lock:FXC.lock,markup:FXC.markup,paused:FXC.paused,last:FXC.last,fetches:FXC.fetches,hist:FXC.hist,open:FXC.open}}}
+let lastCore="";const coreOf=d=>JSON.stringify([d.U,d.TX,d.REQ,d.STAFF,d.AUDIT,d.seq,d.off]);
+function saveNow(){if(loading)return;try{sessionStorage.setItem(KEY+"-who",JSON.stringify({me,staff}))}catch(e){}lastCore=coreOf(snapshot());try{localStorage.setItem(KEY,JSON.stringify(snapshot()))}catch(e){try{const s=snapshot();for(const u of Object.values(s.U))if(u.docs)u.docs=Object.fromEntries(Object.keys(u.docs).map(k=>[k,null]));localStorage.setItem(KEY,JSON.stringify(s))}catch(e2){}}}
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,150)}
+function restore(){let d;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return false}if(!d||d.v!==1)return false;loading=true;
+ const fill=(o,n)=>{for(const k of Object.keys(o))delete o[k];Object.assign(o,n)};fill(U,d.U);fill(STAFF,d.STAFF);TX.length=0;TX.push(...d.TX);REQ.length=0;REQ.push(...d.REQ);AUDIT.length=0;AUDIT.push(...d.AUDIT);
+ seq=d.seq;let who={};try{who=JSON.parse(sessionStorage.getItem(KEY+"-who")||"{}")}catch(e){}me=who.me&&U[who.me]?who.me:null;staff=who.staff&&STAFF[who.staff]&&!STAFF[who.staff].off?who.staff:null;BILLERS.forEach(b=>b.off=d.off.includes(b.id));
+ for(const[c,r]of Object.entries(d.rates||{}))if(CUR[c])CUR[c][3]=r;Object.assign(FXC,d.fx||{});loading=false;return true}
+function resetDemo(){loading=true;clearTimeout(saveT);try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY+"-who")}catch(e){}location.reload()}
+app.addEventListener("click",e=>{if(e.target.closest("[data-reset]")){e.preventDefault();resetDemo()}});
+window.addEventListener("pagehide",()=>{clearTimeout(saveT);saveNow()});document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(saveT);saveNow()}});
+window.addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;let d;try{d=JSON.parse(e.newValue)}catch(x){return}if(coreOf(d)===coreOf(snapshot()))return;const keepMe=me,keepStaff=staff;restore();me=keepMe&&U[keepMe]?keepMe:null;staff=keepStaff&&STAFF[keepStaff]&&!STAFF[keepStaff].off?keepStaff:null;render()});  // other tabs
+const _render=render;render=function(){const f=_render();saveSoon();return f};
+const had=restore();
+if(staff)go("bo");else if(me)go("home");else go("landing");
+if(had)flash="";
 }
 </script>
 </body>
