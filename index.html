@@ -287,12 +287,13 @@ P.wallets=()=>`<h1>Wallets</h1>${ctx.err?`<div class="err">${esc(ctx.err)}</div>
  <div class="card"><h2>Open a wallet</h2><p class="small muted">Hold USD, CNY, KES and more side by side.</p><form id="f-open"><div class="field"><label for="o-c">Currency</label><select id="o-c" name="c">${Object.keys(CUR).filter(c=>!(c in U[me].wallets)).map(c=>`<option value="${c}">${c} — ${CUR[c][0]}</option>`).join("")}</select></div><button class="btn ghost block">Open wallet</button></form></div></div>`;
 
 P.kyc=()=>{const k=U[me].kyc,st=(a,b)=>k===a?"now":b.includes(k)?"done":"";
- const steps=`<div class="ks"><div class="${k==="UNVERIFIED"?"now":"done"}"><span>1</span>Details &amp; documents</div><div class="${k==="PENDING"?"now":k==="VERIFIED"?"done":""}"><span>2</span>Review</div><div class="${k==="VERIFIED"?"done":""}"><span>3</span>Verified</div></div>`;
+ const steps=`<div class="ks"><div class="${k==="UNVERIFIED"||k==="REJECTED"?"now":"done"}"><span>1</span>Details &amp; documents</div><div class="${k==="PENDING"?"now":k==="VERIFIED"?"done":""}"><span>2</span>Review</div><div class="${k==="VERIFIED"?"done":""}"><span>3</span>Verified</div></div>`;
  const head=`<h1>Verify your identity</h1><p class="muted">Required by law to keep RDGCASH safe from fraud and money laundering. Your documents are stored privately and only seen by our compliance team. <a data-pub="aml">Why we ask</a></p>${steps}`;
+ const rj=k==="REJECTED"&&U[me].ki?.reason?`<div class="err"><strong>Your verification needs attention:</strong> ${esc(U[me].ki.reason)} Please submit your details again.</div>`:"";
  if(k==="VERIFIED")return head+`<div class="card kstate ok"><div class="bi">✓</div><h2>You're verified</h2><p class="muted">You can send, receive, pay and convert up to USD 10,000 per transaction.</p><button class="btn" data-go="send">Send money</button></div>`;
- if(k==="PENDING")return head+`<div class="card kstate"><div class="bi">⏳</div><h2>Documents under review</h2><p class="muted">Most checks finish within 24 hours. You can already receive money and share your details.</p><p class="small muted">To approve it yourself, sign out and use <strong>Staff sign in</strong> (admin / rdgcash-admin-2026), or</p><button class="btn ghost sm" data-approve>Approve instantly (demo shortcut)</button></div>`;
+ if(k==="PENDING")return head+`<div class="card kstate"><div class="bi">⏳</div><h2>Documents under review</h2><p class="muted">Most checks finish within 24 hours. You can already receive money and share your details.</p><p class="small muted">Our compliance team will approve your account, or tell you what to fix. You'll see the result here.</p></div>`;
  const f=(id,l,inp)=>`<div class="field"><label for="${id}">${l}</label>${inp}</div>`,I=(id,t="text",x="")=>`<input id="${id}" name="${id}" type="${t}" ${x}>`;
- return head+`<form id="f-kyc" class="card" style="max-width:860px">${ctx.err?`<div class="err">${esc(ctx.err)}</div>`:""}<h2>Personal details</h2><div class="grid g2">
+ return head+rj+`<form id="f-kyc" class="card" style="max-width:860px">${ctx.err?`<div class="err">${esc(ctx.err)}</div>`:""}<h2>Personal details</h2><div class="grid g2">
  ${f("k-name","Full legal name (as on your ID)",I("k-name","text",`value="${esc(U[me].name)}"`))}${f("k-dob","Date of birth",I("k-dob","date"))}
  ${f("k-nat","Nationality",`<select id="k-nat">${Object.keys(CTRY).map(c=>`<option value="${c}" ${c===U[me].country?"selected":""}>${cname(c)}</option>`).join("")}</select>`)}${f("k-occ","Occupation",I("k-occ"))}
  ${f("k-addr","Home address",I("k-addr"))}${f("k-city","City",I("k-city"))}
@@ -371,9 +372,8 @@ function live(){const f=document.getElementById("f-send"),o=document.getElementB
  try{const x=quote(f.a.value,f.w.value,r.home,region(me)!==region(r.u));o.innerHTML=`<span class="ldot"></span><strong>${esc(r.name)}</strong> gets <strong class="green">${fmt(x.recv,x.dst)} ${x.dst}</strong> · fee ${fmt(x.fee,x.src)} ${x.src}${x.src!==x.dst?" · rate "+fr(x.rate):""}`}catch(e){o.textContent=e}}
 const fr=v=>v>=100?v.toFixed(2):v>=1?v.toFixed(4):v.toPrecision(4);
 const done=(msg,t)=>{flash=msg;t?go("receipt",{id:t.id}):go("home")};
-app.addEventListener("click",e=>{const el=e.target.closest("[data-pub],[data-approve],[data-forgot],[data-go],[data-login],[data-logout],[data-confirm],[data-back],[data-rg],[data-k],[data-biller],[data-tx],[data-payreq],[data-close],[data-fill]");if(!el)return;const d=el.dataset;
+app.addEventListener("click",e=>{const el=e.target.closest("[data-pub],[data-forgot],[data-go],[data-login],[data-logout],[data-confirm],[data-back],[data-rg],[data-k],[data-biller],[data-tx],[data-payreq],[data-close],[data-fill]");if(!el)return;const d=el.dataset;
  if(d.pub){go(me&&["signin","signup"].includes(d.pub)?"home":d.pub,{anchor:d.anchor})}
- else if("approve"in d){U[me].kyc="VERIFIED";flash="Identity verified. You can now send, pay and add money.";go("kyc")}
  else if("forgot"in d){flash="If an account exists for that email, a password reset link is on its way.";go("signin")}
  else if(d.go)go(d.go);else if(d.login){me=d.login;go("home")}else if("logout"in d){me=null;flash="You're signed out.";go("landing")}
  else if(d.rg)go("pay",{rg:d.rg});else if(d.k!==undefined)go("history",{k:d.k});else if(d.biller)go("biller",{biller:BILLERS[d.biller-1]});else if(d.tx)go("receipt",{id:+d.tx});
