@@ -3,6 +3,7 @@ from django.urls import include, path
 
 admin.site.site_header = "RDGCASH Admin"
 admin.site.site_title = "RDGCASH"
+admin.site.index_title = "System administration"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
